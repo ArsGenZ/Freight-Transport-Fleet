@@ -1,8 +1,6 @@
-﻿using System.Configuration;
-using System.Data;
-using System.Windows;
+﻿using System.Windows;
 
-namespace Freight_Transport_Fleet;
+namespace FreightTransportFleet.WPF;
 
 /// <summary>
 /// Interaction logic for App.xaml
@@ -10,4 +8,3 @@ namespace Freight_Transport_Fleet;
 public partial class App : Application
 {
 }
-

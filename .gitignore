@@ -480,3 +480,8 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Course project planning files (not part of the application)
+КУРСОВАЯ-ПЛАН.md
+PLAN_10_DAYS.md
+nul
