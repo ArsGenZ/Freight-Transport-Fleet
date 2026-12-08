@@ -1,10 +1,25 @@
+using System;
+using System.Collections.Generic;
+
 namespace FreightTransportFleet.Domain.Entities;
 
-public class User
+/// <summary>
+/// Пользователи системы и их роли
+/// </summary>
+public partial class User
 {
     public int Id { get; set; }
-    public string Username { get; set; } = string.Empty;
-    public string PasswordHash { get; set; } = string.Empty;
-    public string FullName { get; set; } = string.Empty;
-    public string Role { get; set; } = "Operator"; // Admin / Operator / Dispatcher
+
+    public string Username { get; set; } = null!;
+
+    /// <summary>
+    /// PBKDF2-хэш пароля (Base64), соль внутри строки
+    /// </summary>
+    public string PasswordHash { get; set; } = null!;
+
+    public string FullName { get; set; } = null!;
+
+    public string Role { get; set; } = null!;
+
+    public virtual ICollection<AuditLog> AuditLogs { get; set; } = new List<AuditLog>();
 }

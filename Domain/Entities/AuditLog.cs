@@ -1,12 +1,26 @@
+using System;
+using System.Collections.Generic;
+
 namespace FreightTransportFleet.Domain.Entities;
 
-public class AuditLog
+/// <summary>
+/// Журнал действий пользователей
+/// </summary>
+public partial class AuditLog
 {
     public int Id { get; set; }
+
     public int UserId { get; set; }
-    public string Action { get; set; } = string.Empty; // Create / Update / Delete / Login
-    public string EntityType { get; set; } = string.Empty; // Vehicle, Driver, Trip Рё С‚.Рґ.
+
+    public string Action { get; set; } = null!;
+
+    public string EntityType { get; set; } = null!;
+
     public int EntityId { get; set; }
-    public DateTime Timestamp { get; set; }
+
+    public DateTime CreatedAt { get; set; }
+
     public string? Details { get; set; }
+
+    public virtual User User { get; set; } = null!;
 }
