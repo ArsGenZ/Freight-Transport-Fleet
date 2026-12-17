@@ -2,6 +2,7 @@
 using FreightTransportFleet.Domain.Repositories;
 using FreightTransportFleet.Infrastructure.Data;
 using FreightTransportFleet.Infrastructure.Repositories;
+using FreightTransportFleet.ViewModel;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -54,6 +55,17 @@ public partial class App : Application
         services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().Maintenances);
         services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().FuelTransactions);
         services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().AuditLogs);
+
+        // Регистрируем все ViewModel (Scoped — новые экземпляры для каждого окна)
+        services.AddScoped<MainViewModel>();
+        services.AddScoped<DriverViewModel>();
+        services.AddScoped<VehicleViewModel>();
+        services.AddScoped<CustomerViewModel>();
+        services.AddScoped<UserViewModel>();
+        services.AddScoped<TripViewModel>();
+        services.AddScoped<MaintenanceViewModel>();
+        services.AddScoped<FuelTransactionViewModel>();
+        services.AddScoped<AuditLogViewModel>();
 
         Services = services.BuildServiceProvider();
 
