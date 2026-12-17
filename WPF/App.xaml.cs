@@ -1,5 +1,7 @@
 ﻿using System.Windows;
+using FreightTransportFleet.Domain.Repositories;
 using FreightTransportFleet.Infrastructure.Data;
+using FreightTransportFleet.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -41,6 +43,17 @@ public partial class App : Application
         // Регистрируем AppDbContext с провайдером Npgsql
         services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(connectionString));
+
+        // Регистрируем Unit of Work и все репозитории (Scoped — на время жизни запроса/окна)
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().Users);
+        services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().Drivers);
+        services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().Vehicles);
+        services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().Customers);
+        services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().Trips);
+        services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().Maintenances);
+        services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().FuelTransactions);
+        services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().AuditLogs);
 
         Services = services.BuildServiceProvider();
 
