@@ -5,8 +5,41 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:FreightTransportFleet.WPF"
         mc:Ignorable="d"
-        Title="Система управления автопарка" Height="450" Width="800">
+        Title="Система управления автопарка грузоперевозок" Height="600" Width="1000"
+        WindowStartupLocation="CenterScreen">
     <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="200"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
+        <!-- Боковое меню навигации -->
+        <Border Grid.Column="0" Background="#2c3e50" Padding="10">
+            <StackPanel>
+                <TextBlock Text="АВТОПАРК" Foreground="White" FontWeight="Bold" FontSize="16" Margin="0,0,0,20"/>
+
+                <Button Content="Пользователи" Click="Users_Click" Margin="0,0,0,5" Height="35"
+                        Background="Transparent" Foreground="White" BorderThickness="0"
+                        HorizontalAlignment="Stretch"/>
+                <Button Content="Водители" Click="Drivers_Click" Margin="0,0,0,5" Height="35"
+                        Background="Transparent" Foreground="White" BorderThickness="0"
+                        HorizontalAlignment="Stretch"/>
+                <Button Content="Транспорт" Click="Vehicles_Click" Margin="0,0,0,5" Height="35"
+                        Background="Transparent" Foreground="White" BorderThickness="0"
+                        HorizontalAlignment="Stretch"/>
+                <Button Content="Заказчики" Click="Customers_Click" Margin="0,0,0,5" Height="35"
+                        Background="Transparent" Foreground="White" BorderThickness="0"
+                        HorizontalAlignment="Stretch"/>
+
+                <Border Margin="0,20,0,0" BorderThickness="0,1,0,0" BorderBrush="#7f8c8d"/>
+
+                <TextBlock Text="ПОЛЬЗОВАТЕЛЬ" Foreground="#95a5a6" FontSize="12" Margin="0,0,0,10"/>
+                <TextBlock Text="{Binding Source={StaticResource Locator}, Path=Main.CurrentUserName}" Foreground="White" Margin="0,0,0,5"/>
+                <TextBlock Text="{Binding Source={StaticResource Locator}, Path=Main.CurrentUserRole}" Foreground="#bdc3c7" FontSize="12"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Основная область контента -->
+        <ContentControl Grid.Column="1" x:Name="MainContent" Margin="10"/>
     </Grid>
 </Window>

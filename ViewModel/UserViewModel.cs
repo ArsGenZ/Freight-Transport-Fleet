@@ -83,13 +83,13 @@ public class UserViewModel : BaseViewModel
         SelectedItem = null;
     }
 
-    private void StartAdd()
+    public void StartAdd()
     {
         _editingItem = new User();
         IsEditMode = true;
     }
 
-    private void StartEdit()
+    public void StartEdit()
     {
         if (SelectedItem == null) return;
         _editingItem = new User
@@ -103,7 +103,7 @@ public class UserViewModel : BaseViewModel
         IsEditMode = true;
     }
 
-    private async Task DeleteAsync()
+    public async Task DeleteAsync()
     {
         if (SelectedItem == null) return;
         await _uow.Users.DeleteAsync(SelectedItem.Id);
@@ -111,7 +111,7 @@ public class UserViewModel : BaseViewModel
         await LoadDataAsync();
     }
 
-    private async Task SaveAsync()
+    public async Task SaveAsync()
     {
         if (_editingItem == null) return;
 

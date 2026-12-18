@@ -83,13 +83,13 @@ public class VehicleViewModel : BaseViewModel
         SelectedItem = null;
     }
 
-    private void StartAdd()
+    public void StartAdd()
     {
         _editingItem = new Vehicle();
         IsEditMode = true;
     }
 
-    private void StartEdit()
+    public void StartEdit()
     {
         if (SelectedItem == null) return;
         _editingItem = new Vehicle
@@ -108,7 +108,7 @@ public class VehicleViewModel : BaseViewModel
         IsEditMode = true;
     }
 
-    private async Task DeleteAsync()
+    public async Task DeleteAsync()
     {
         if (SelectedItem == null) return;
         await _uow.Vehicles.DeleteAsync(SelectedItem.Id);
@@ -116,7 +116,7 @@ public class VehicleViewModel : BaseViewModel
         await LoadDataAsync();
     }
 
-    private async Task SaveAsync()
+    public async Task SaveAsync()
     {
         if (_editingItem == null) return;
 

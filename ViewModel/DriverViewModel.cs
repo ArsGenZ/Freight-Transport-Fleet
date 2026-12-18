@@ -82,13 +82,13 @@ public class DriverViewModel : BaseViewModel
         SelectedItem = null;
     }
 
-    private void StartAdd()
+    public void StartAdd()
     {
         _editingItem = new Driver();
         IsEditMode = true;
     }
 
-    private void StartEdit()
+    public void StartEdit()
     {
         if (SelectedItem == null) return;
         _editingItem = new Driver
@@ -107,7 +107,7 @@ public class DriverViewModel : BaseViewModel
         IsEditMode = true;
     }
 
-    private async Task DeleteAsync()
+    public async Task DeleteAsync()
     {
         if (SelectedItem == null) return;
         await _uow.Drivers.DeleteAsync(SelectedItem.Id);
@@ -115,7 +115,7 @@ public class DriverViewModel : BaseViewModel
         await LoadDataAsync();
     }
 
-    private async Task SaveAsync()
+    public async Task SaveAsync()
     {
         if (_editingItem == null) return;
 

@@ -1,25 +1,42 @@
 ﻿using System.Windows;
-using FreightTransportFleet.Infrastructure.Data;
-using Microsoft.Extensions.DependencyInjection;
+using System.Windows.Controls;
+using FreightTransportFleet.WPF.Services;
+using FreightTransportFleet.WPF.Views.Dialogs;
+using FreightTransportFleet.WPF.Views.Pages;
 
 namespace FreightTransportFleet.WPF;
 
 /// <summary>
-/// Interaction logic for MainWindow.xaml
+/// Главное окно приложения с навигацией между разделами.
 /// </summary>
 public partial class MainWindow : Window
 {
+    private readonly NavigationService _navigationService;
+
     public MainWindow()
     {
         InitializeComponent();
+        _navigationService = new NavigationService(MainContent);
+        _navigationService.NavigateTo(new UsersPage());
+    }
 
-        using var scope = App.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    private void Users_Click(object sender, RoutedEventArgs e)
+    {
+        _navigationService.NavigateTo(new UsersPage());
+    }
 
-        var usersCount = db.Users.Count();
-        var driversCount = db.Drivers.Count();
-        var vehiclesCount = db.Vehicles.Count();
+    private void Drivers_Click(object sender, RoutedEventArgs e)
+    {
+        _navigationService.NavigateTo(new DriversPage());
+    }
 
-        System.Diagnostics.Debug.WriteLine($"Users: {usersCount}, Drivers: {driversCount}, Vehicles: {vehiclesCount}");
+    private void Vehicles_Click(object sender, RoutedEventArgs e)
+    {
+        _navigationService.NavigateTo(new VehiclesPage());
+    }
+
+    private void Customers_Click(object sender, RoutedEventArgs e)
+    {
+        _navigationService.NavigateTo(new CustomersPage());
     }
 }
