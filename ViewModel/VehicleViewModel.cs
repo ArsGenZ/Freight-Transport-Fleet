@@ -41,6 +41,27 @@ public class VehicleViewModel : BaseViewModel
         }
     }
 
+    /// <summary>
+    /// Доступные типы транспортных средств.
+    /// </summary>
+    public ObservableCollection<string> AvailableVehicleTypes { get; } = new()
+    {
+        "Truck",
+        "Semitrailer",
+        "Trailer",
+        "Van"
+    };
+
+    /// <summary>
+    /// Доступные статусы транспортных средств.
+    /// </summary>
+    public ObservableCollection<string> AvailableVehicleStatuses { get; } = new()
+    {
+        "Active",
+        "InMaintenance",
+        "Decommissioned"
+    };
+
     public bool IsEditMode
     {
         get => _isEditMode;
@@ -85,26 +106,19 @@ public class VehicleViewModel : BaseViewModel
 
     public void StartAdd()
     {
-        _editingItem = new Vehicle();
+        _editingItem = new Vehicle
+        {
+            Status = "Active",
+            Type = "Truck"
+        };
+        SelectedItem = _editingItem;
         IsEditMode = true;
     }
 
     public void StartEdit()
     {
         if (SelectedItem == null) return;
-        _editingItem = new Vehicle
-        {
-            Id = SelectedItem.Id,
-            PlateNumber = SelectedItem.PlateNumber,
-            Brand = SelectedItem.Brand,
-            Model = SelectedItem.Model,
-            Year = SelectedItem.Year,
-            Type = SelectedItem.Type,
-            CapacityKg = SelectedItem.CapacityKg,
-            Mileage = SelectedItem.Mileage,
-            Vin = SelectedItem.Vin,
-            Status = SelectedItem.Status
-        };
+        _editingItem = SelectedItem;
         IsEditMode = true;
     }
 

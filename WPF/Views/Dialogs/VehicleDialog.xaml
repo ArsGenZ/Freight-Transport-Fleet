@@ -42,9 +42,7 @@
 
         <TextBlock Grid.Row="4" Grid.Column="0" Text="Тип:" VerticalAlignment="Center" Margin="0,0,10,5"/>
         <ComboBox Grid.Row="4" Grid.Column="1"
-                  ItemsSource="{Binding Source={StaticResource Locator}, Path=Vehicles.Items}" 
-                  DisplayMemberPath="Type"
-                  SelectedValuePath="Type"
+                  ItemsSource="{Binding Source={StaticResource Locator}, Path=Vehicles.AvailableVehicleTypes}"
                   SelectedValue="{Binding SelectedItem.Type, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                   Margin="0,0,0,5"/>
 
@@ -52,15 +50,23 @@
         <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding SelectedItem.CapacityKg, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                  Margin="0,0,0,5"/>
 
-        <TextBlock Grid.Row="6" Grid.Column="0" Text="Статус:" VerticalAlignment="Center" Margin="0,0,10,5"/>
-        <ComboBox Grid.Row="6" Grid.Column="1"
-                  ItemsSource="{Binding Source={StaticResource Locator}, Path=Vehicles.Items}" 
-                  DisplayMemberPath="Status"
-                  SelectedValuePath="Status"
+        <TextBlock Grid.Row="6" Grid.Column="0" Text="Пробег (км):" VerticalAlignment="Center" Margin="0,0,10,5"/>
+        <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding SelectedItem.Mileage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 Margin="0,0,0,5"/>
+
+        <TextBlock Grid.Row="7" Grid.Column="0" Text="VIN:" VerticalAlignment="Center" Margin="0,0,10,5"/>
+        <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding SelectedItem.Vin, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 Margin="0,0,0,5"/>
+
+        <TextBlock Grid.Row="8" Grid.Column="0" Text="Статус:" VerticalAlignment="Center" Margin="0,0,10,5"/>
+        <ComboBox Grid.Row="8" Grid.Column="1"
+                  ItemsSource="{Binding Source={StaticResource Locator}, Path=Vehicles.AvailableVehicleTypes}" 
+                  DisplayMemberPath="Type"
+                  SelectedValuePath="Type"
                   SelectedValue="{Binding SelectedItem.Status, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                   Margin="0,0,0,5"/>
 
-        <StackPanel Grid.Row="9" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
+        <StackPanel Grid.Row="10" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button Content="Отмена" Click="Cancel_Click" Width="80" Margin="0,0,10,0"/>
             <Button Content="Сохранить" Click="Save_Click" Width="80" IsDefault="True"/>
         </StackPanel>

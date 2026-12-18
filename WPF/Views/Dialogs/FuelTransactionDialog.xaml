@@ -1,0 +1,89 @@
+<Window x:Class="FreightTransportFleet.WPF.Views.Dialogs.FuelTransactionDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Заправка топливом" Height="550" Width="500"
+        WindowStartupLocation="CenterOwner">
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="140"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Транспортное средство -->
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="Транспорт:" VerticalAlignment="Center" Margin="0,0,10,5"/>
+        <ComboBox Grid.Row="0" Grid.Column="1"
+                  ItemsSource="{Binding Source={StaticResource Locator}, Path=Vehicles.Items}"
+                  DisplayMemberPath="PlateNumber"
+                  SelectedValuePath="Id"
+                  SelectedValue="{Binding SelectedItem.VehicleId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                  Margin="0,0,0,5"/>
+
+        <!-- Водитель -->
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="Водитель:" VerticalAlignment="Center" Margin="0,0,10,5"/>
+        <ComboBox Grid.Row="1" Grid.Column="1"
+                  ItemsSource="{Binding Source={StaticResource Locator}, Path=Drivers.Items}"
+                  DisplayMemberPath="LastName"
+                  SelectedValuePath="Id"
+                  SelectedValue="{Binding SelectedItem.DriverId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                  Margin="0,0,0,5"/>
+
+        <!-- Дата заправки -->
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="Дата заправки:" VerticalAlignment="Center" Margin="0,0,10,5"/>
+        <DatePicker Grid.Row="2" Grid.Column="1" SelectedDate="{Binding SelectedItem.FuelDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource DateOnlyToDateTime}}"
+                    Margin="0,0,0,5"/>
+
+        <!-- Тип топлива -->
+        <TextBlock Grid.Row="3" Grid.Column="0" Text="Тип топлива:" VerticalAlignment="Center" Margin="0,0,10,5"/>
+        <ComboBox Grid.Row="3" Grid.Column="1"
+                  ItemsSource="{Binding Source={StaticResource Locator}, Path=FuelTransactions.AvailableFuelTypes}"
+                  SelectedValue="{Binding SelectedItem.FuelType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                  Margin="0,0,0,5"/>
+
+        <!-- Количество литров -->
+        <TextBlock Grid.Row="4" Grid.Column="0" Text="Количество (литров):" VerticalAlignment="Center" Margin="0,0,10,5"/>
+        <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding SelectedItem.QuantityLiters, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 Margin="0,0,0,5"/>
+
+        <!-- Цена за литр -->
+        <TextBlock Grid.Row="5" Grid.Column="0" Text="Цена за литр (руб.):" VerticalAlignment="Center" Margin="0,0,10,5"/>
+        <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding SelectedItem.PricePerLiter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 Margin="0,0,0,5"/>
+
+        <!-- Общая стоимость -->
+        <TextBlock Grid.Row="6" Grid.Column="0" Text="Общая стоимость (руб.):" VerticalAlignment="Center" Margin="0,0,10,5"/>
+        <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding SelectedItem.TotalCost, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 Margin="0,0,0,5"/>
+
+        <!-- Пробег -->
+        <TextBlock Grid.Row="7" Grid.Column="0" Text="Пробег (км):" VerticalAlignment="Center" Margin="0,0,10,5"/>
+        <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding SelectedItem.OdometerKm, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 Margin="0,0,0,5"/>
+
+        <!-- Примечания -->
+        <TextBlock Grid.Row="8" Grid.Column="0" Text="Примечания:" VerticalAlignment="Center" Margin="0,0,10,5"/>
+        <TextBox Grid.Row="8" Grid.Column="1" Text="{Binding SelectedItem.Notes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 Margin="0,0,0,5"/>
+
+        <StackPanel Grid.Row="11" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Отмена" Click="Cancel_Click" Width="80" Margin="0,0,10,0"/>
+            <Button Content="Сохранить" Click="Save_Click" Width="80" IsDefault="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -38,6 +38,12 @@ public partial class UserDialog : Window
             return;
         }
 
+        // Передаём пароль в ViewModel для хеширования
+        if (_vm.SelectedItem?.Id == 0)
+        {
+            _vm.NewPassword = PasswordBox.Password;
+        }
+
         DialogResult = true;
         Close();
     }

@@ -39,4 +39,19 @@ public partial class MainWindow : Window
     {
         _navigationService.NavigateTo(new CustomersPage());
     }
+
+    private void Trips_Click(object sender, RoutedEventArgs e)
+    {
+        _navigationService.NavigateTo(new TripsPage());
+    }
+
+    private void FuelTransactions_Click(object sender, RoutedEventArgs e)
+    {
+        _navigationService.NavigateTo(new FuelTransactionsPage());
+    }
+
+    private void Maintenance_Click(object sender, RoutedEventArgs e)
+    {
+        _navigationService.NavigateTo(new MaintenancePage());
+    }
 }

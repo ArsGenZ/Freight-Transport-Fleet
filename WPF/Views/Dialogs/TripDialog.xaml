@@ -1,0 +1,109 @@
+<Window x:Class="FreightTransportFleet.WPF.Views.Dialogs.TripDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Рейс" Height="550" Width="500"
+        WindowStartupLocation="CenterOwner">
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="140"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Номер рейса -->
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="№ рейса:" VerticalAlignment="Center" Margin="0,0,10,5"/>
+        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding SelectedItem.TripNumber, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 Margin="0,0,0,5"/>
+
+        <!-- Статус -->
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="Статус:" VerticalAlignment="Center" Margin="0,0,10,5"/>
+        <ComboBox Grid.Row="1" Grid.Column="1"
+                  ItemsSource="{Binding Source={StaticResource Locator}, Path=Trips.AvailableStatuses}"
+                  SelectedValue="{Binding SelectedItem.Status, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                  Margin="0,0,0,5"/>
+
+        <!-- Водитель -->
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="Водитель:" VerticalAlignment="Center" Margin="0,0,10,5"/>
+        <ComboBox Grid.Row="2" Grid.Column="1"
+                  ItemsSource="{Binding Source={StaticResource Locator}, Path=Drivers.Items}"
+                  DisplayMemberPath="LastName"
+                  SelectedValuePath="Id"
+                  SelectedValue="{Binding SelectedItem.DriverId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                  Margin="0,0,0,5"/>
+
+        <!-- Машина -->
+        <TextBlock Grid.Row="3" Grid.Column="0" Text="Транспорт:" VerticalAlignment="Center" Margin="0,0,10,5"/>
+        <ComboBox Grid.Row="3" Grid.Column="1"
+                  ItemsSource="{Binding Source={StaticResource Locator}, Path=Vehicles.Items}"
+                  DisplayMemberPath="PlateNumber"
+                  SelectedValuePath="Id"
+                  SelectedValue="{Binding SelectedItem.VehicleId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                  Margin="0,0,0,5"/>
+
+        <!-- Заказчик -->
+        <TextBlock Grid.Row="4" Grid.Column="0" Text="Заказчик:" VerticalAlignment="Center" Margin="0,0,10,5"/>
+        <ComboBox Grid.Row="4" Grid.Column="1"
+                  ItemsSource="{Binding Source={StaticResource Locator}, Path=Customers.Items}"
+                  DisplayMemberPath="Name"
+                  SelectedValuePath="Id"
+                  SelectedValue="{Binding SelectedItem.CustomerId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                  Margin="0,0,0,5"/>
+
+        <!-- Дата отправления -->
+        <TextBlock Grid.Row="5" Grid.Column="0" Text="Дата отправления:" VerticalAlignment="Center" Margin="0,0,10,5"/>
+        <DatePicker Grid.Row="5" Grid.Column="1" SelectedDate="{Binding SelectedItem.DepartureDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource DateOnlyToDateTime}}"
+                    Margin="0,0,0,5"/>
+
+        <!-- Дата прибытия -->
+        <TextBlock Grid.Row="6" Grid.Column="0" Text="Дата прибытия:" VerticalAlignment="Center" Margin="0,0,10,5"/>
+        <DatePicker Grid.Row="6" Grid.Column="1" SelectedDate="{Binding SelectedItem.ArrivalDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource DateOnlyToDateTime}}"
+                    Margin="0,0,0,5"/>
+
+        <!-- Пункт отправления -->
+        <TextBlock Grid.Row="7" Grid.Column="0" Text="Откуда:" VerticalAlignment="Center" Margin="0,0,10,5"/>
+        <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding SelectedItem.OriginCity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 Margin="0,0,0,5"/>
+
+        <!-- Пункт назначения -->
+        <TextBlock Grid.Row="8" Grid.Column="0" Text="Куда:" VerticalAlignment="Center" Margin="0,0,10,5"/>
+        <TextBox Grid.Row="8" Grid.Column="1" Text="{Binding SelectedItem.DestinationCity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 Margin="0,0,0,5"/>
+
+        <!-- Расстояние -->
+        <TextBlock Grid.Row="9" Grid.Column="0" Text="Расстояние (км):" VerticalAlignment="Center" Margin="0,0,10,5"/>
+        <TextBox Grid.Row="9" Grid.Column="1" Text="{Binding SelectedItem.DistanceKm, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 Margin="0,0,0,5"/>
+
+        <!-- Стоимость -->
+        <TextBlock Grid.Row="10" Grid.Column="0" Text="Стоимость (руб.):" VerticalAlignment="Center" Margin="0,0,10,5"/>
+        <TextBox Grid.Row="10" Grid.Column="1" Text="{Binding SelectedItem.Cost, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 Margin="0,0,0,5"/>
+
+        <!-- Примечания -->
+        <TextBlock Grid.Row="11" Grid.Column="0" Text="Примечания:" VerticalAlignment="Center" Margin="0,0,10,5"/>
+        <TextBox Grid.Row="11" Grid.Column="1" Text="{Binding SelectedItem.Notes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 Margin="0,0,0,5"/>
+
+        <StackPanel Grid.Row="12" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Отмена" Click="Cancel_Click" Width="80" Margin="0,0,10,0"/>
+            <Button Content="Сохранить" Click="Save_Click" Width="80" IsDefault="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

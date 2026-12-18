@@ -30,6 +30,15 @@
                 <Button Content="Заказчики" Click="Customers_Click" Margin="0,0,0,5" Height="35"
                         Background="Transparent" Foreground="White" BorderThickness="0"
                         HorizontalAlignment="Stretch"/>
+                <Button Content="Рейсы" Click="Trips_Click" Margin="0,0,0,5" Height="35"
+                        Background="Transparent" Foreground="White" BorderThickness="0"
+                        HorizontalAlignment="Stretch"/>
+                <Button Content="Расходы топлива" Click="FuelTransactions_Click" Margin="0,0,0,5" Height="35"
+                        Background="Transparent" Foreground="White" BorderThickness="0"
+                        HorizontalAlignment="Stretch"/>
+                <Button Content="Тех. обслуживание" Click="Maintenance_Click" Margin="0,0,0,5" Height="35"
+                        Background="Transparent" Foreground="White" BorderThickness="0"
+                        HorizontalAlignment="Stretch"/>
 
                 <Border Margin="0,20,0,0" BorderThickness="0,1,0,0" BorderBrush="#7f8c8d"/>
 

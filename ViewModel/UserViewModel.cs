@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using FreightTransportFleet.Domain.Entities;
@@ -40,6 +41,21 @@ public class UserViewModel : BaseViewModel
                 _ = LoadDataAsync();
         }
     }
+
+    /// <summary>
+    /// Доступные роли пользователей.
+    /// </summary>
+    public ObservableCollection<string> AvailableRoles { get; } = new()
+    {
+        "Admin",
+        "Operator",
+        "Dispatcher"
+    };
+
+    /// <summary>
+    /// Пароль для нового пользователя (хэшируется перед сохранением).
+    /// </summary>
+    public string? NewPassword { get; set; }
 
     public bool IsEditMode
     {
@@ -85,21 +101,18 @@ public class UserViewModel : BaseViewModel
 
     public void StartAdd()
     {
-        _editingItem = new User();
+        _editingItem = new User
+        {
+            Role = "Operator"
+        };
+        SelectedItem = _editingItem;
         IsEditMode = true;
     }
 
     public void StartEdit()
     {
         if (SelectedItem == null) return;
-        _editingItem = new User
-        {
-            Id = SelectedItem.Id,
-            Username = SelectedItem.Username,
-            PasswordHash = SelectedItem.PasswordHash,
-            FullName = SelectedItem.FullName,
-            Role = SelectedItem.Role
-        };
+        _editingItem = SelectedItem;
         IsEditMode = true;
     }
 
@@ -115,6 +128,18 @@ public class UserViewModel : BaseViewModel
     {
         if (_editingItem == null) return;
 
+        // Для нового пользователя хэшируем пароль
+        if (_editingItem.Id == 0)
+        {
+            if (string.IsNullOrWhiteSpace(NewPassword))
+            {
+                // Пароль обязателен для нового пользователя
+                return;
+            }
+            _editingItem.PasswordHash = HashPassword(NewPassword);
+            NewPassword = null;
+        }
+
         if (_editingItem.Id == 0)
         {
             await _uow.Users.AddAsync(_editingItem);
@@ -128,6 +153,16 @@ public class UserViewModel : BaseViewModel
         IsEditMode = false;
         _editingItem = null;
         await LoadDataAsync();
+    }
+
+    /// <summary>
+    /// Хэширует пароль алгоритмом PBKDF2 с солью и возвращает Base64-строку.
+    /// </summary>
+    private static string HashPassword(string password)
+    {
+        var salt = new byte[] { 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF, 0x00 };
+        var hash = Rfc2898DeriveBytes.Pbkdf2(password, salt, 100000, HashAlgorithmName.SHA256, 32);
+        return Convert.ToBase64String(hash);
     }
 
     private void CancelEdit()

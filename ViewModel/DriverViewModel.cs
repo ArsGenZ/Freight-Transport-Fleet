@@ -41,6 +41,16 @@ public class DriverViewModel : BaseViewModel
         }
     }
 
+    /// <summary>
+    /// Доступные статусы водителей.
+    /// </summary>
+    public ObservableCollection<string> AvailableDriverStatuses { get; } = new()
+    {
+        "Active",
+        "OnVacation",
+        "Dismissed"
+    };
+
     public bool IsEditMode
     {
         get => _isEditMode;
@@ -84,26 +94,19 @@ public class DriverViewModel : BaseViewModel
 
     public void StartAdd()
     {
-        _editingItem = new Driver();
+        _editingItem = new Driver
+        {
+                    Status = "Active",
+                    HireDate = DateOnly.FromDateTime(DateTime.Today)
+                            };
+        SelectedItem = _editingItem;
         IsEditMode = true;
     }
 
     public void StartEdit()
     {
         if (SelectedItem == null) return;
-        _editingItem = new Driver
-        {
-            Id = SelectedItem.Id,
-            LastName = SelectedItem.LastName,
-            FirstName = SelectedItem.FirstName,
-            MiddleName = SelectedItem.MiddleName,
-            LicenseNumber = SelectedItem.LicenseNumber,
-            LicenseExpiryDate = SelectedItem.LicenseExpiryDate,
-            BirthDate = SelectedItem.BirthDate,
-            HireDate = SelectedItem.HireDate,
-            Phone = SelectedItem.Phone,
-            Status = SelectedItem.Status
-        };
+        _editingItem = SelectedItem;
         IsEditMode = true;
     }
 

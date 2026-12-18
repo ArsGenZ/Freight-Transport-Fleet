@@ -41,6 +41,16 @@ public class MaintenanceViewModel : BaseViewModel
         }
     }
 
+    /// <summary>
+    /// Доступные типы технического обслуживания.
+    /// </summary>
+    public ObservableCollection<string> AvailableMaintenanceTypes { get; } = new()
+    {
+        "Maintenance",
+        "Repair",
+        "Inspection"
+    };
+
     public bool IsEditMode
     {
         get => _isEditMode;
@@ -82,30 +92,25 @@ public class MaintenanceViewModel : BaseViewModel
         SelectedItem = null;
     }
 
-    private void StartAdd()
+    public void StartAdd()
     {
-        _editingItem = new Maintenance();
-        IsEditMode = true;
-    }
-
-    private void StartEdit()
-    {
-        if (SelectedItem == null) return;
         _editingItem = new Maintenance
         {
-            Id = SelectedItem.Id,
-            VehicleId = SelectedItem.VehicleId,
-            Type = SelectedItem.Type,
-            ServiceDate = SelectedItem.ServiceDate,
-            MileageAtService = SelectedItem.MileageAtService,
-            Description = SelectedItem.Description,
-            Cost = SelectedItem.Cost,
-            NextServiceDate = SelectedItem.NextServiceDate
-        };
+                    Type = "Maintenance",
+                    ServiceDate = DateTime.Today
+                            };
+        SelectedItem = _editingItem;
         IsEditMode = true;
     }
 
-    private async Task DeleteAsync()
+    public void StartEdit()
+    {
+        if (SelectedItem == null) return;
+        _editingItem = SelectedItem;
+        IsEditMode = true;
+    }
+
+    public async Task DeleteAsync()
     {
         if (SelectedItem == null) return;
         await _uow.Maintenances.DeleteAsync(SelectedItem.Id);
@@ -113,9 +118,14 @@ public class MaintenanceViewModel : BaseViewModel
         await LoadDataAsync();
     }
 
-    private async Task SaveAsync()
+    public async Task SaveAsync()
     {
         if (_editingItem == null) return;
+
+        // Конвертируем DateTime в UTC для PostgreSQL (требует Kind = Utc)
+        if (_editingItem.ServiceDate.Kind != DateTimeKind.Utc)
+            _editingItem.ServiceDate = DateTime.SpecifyKind(_editingItem.ServiceDate, DateTimeKind.Utc);
+        // NextServiceDate — DateOnly, не требует конвертации
 
         if (_editingItem.Id == 0)
         {

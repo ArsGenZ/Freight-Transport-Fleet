@@ -41,6 +41,17 @@ public class FuelTransactionViewModel : BaseViewModel
         }
     }
 
+    /// <summary>
+    /// Доступные типы топлива.
+    /// </summary>
+    public ObservableCollection<string> AvailableFuelTypes { get; } = new()
+    {
+        "Diesel",
+        "AI92",
+        "AI95",
+        "Gas"
+    };
+
     public bool IsEditMode
     {
         get => _isEditMode;
@@ -82,32 +93,25 @@ public class FuelTransactionViewModel : BaseViewModel
         SelectedItem = null;
     }
 
-    private void StartAdd()
+    public void StartAdd()
     {
-        _editingItem = new FuelTransaction();
-        IsEditMode = true;
-    }
-
-    private void StartEdit()
-    {
-        if (SelectedItem == null) return;
         _editingItem = new FuelTransaction
         {
-            Id = SelectedItem.Id,
-            VehicleId = SelectedItem.VehicleId,
-            DriverId = SelectedItem.DriverId,
-            FuelDate = SelectedItem.FuelDate,
-            FuelType = SelectedItem.FuelType,
-            QuantityLiters = SelectedItem.QuantityLiters,
-            PricePerLiter = SelectedItem.PricePerLiter,
-            TotalCost = SelectedItem.TotalCost,
-            OdometerKm = SelectedItem.OdometerKm,
-            Notes = SelectedItem.Notes
-        };
+                    FuelType = "Diesel",
+                    FuelDate = DateTime.Today
+                            };
+        SelectedItem = _editingItem;
         IsEditMode = true;
     }
 
-    private async Task DeleteAsync()
+    public void StartEdit()
+    {
+        if (SelectedItem == null) return;
+        _editingItem = SelectedItem;
+        IsEditMode = true;
+    }
+
+    public async Task DeleteAsync()
     {
         if (SelectedItem == null) return;
         await _uow.FuelTransactions.DeleteAsync(SelectedItem.Id);
@@ -115,9 +119,13 @@ public class FuelTransactionViewModel : BaseViewModel
         await LoadDataAsync();
     }
 
-    private async Task SaveAsync()
+    public async Task SaveAsync()
     {
         if (_editingItem == null) return;
+
+        // Конвертируем DateTime в UTC для PostgreSQL
+        if (_editingItem.FuelDate.Kind != DateTimeKind.Utc)
+            _editingItem.FuelDate = DateTime.SpecifyKind(_editingItem.FuelDate, DateTimeKind.Utc);
 
         if (_editingItem.Id == 0)
         {

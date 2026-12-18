@@ -16,7 +16,7 @@ public partial class DriversPage : UserControl
         InitializeComponent();
     }
 
-    private void Add_Click(object sender, RoutedEventArgs e)
+    private async void Add_Click(object sender, RoutedEventArgs e)
     {
         var vm = App.Services.GetRequiredService<DriverViewModel>();
         vm.StartAdd();
@@ -24,11 +24,11 @@ public partial class DriversPage : UserControl
         var dialog = new DriverDialog();
         if (dialog.ShowDialog() == true)
         {
-            vm.SaveAsync().ConfigureAwait(false);
+            await vm.SaveAsync();
         }
     }
 
-    private void Edit_Click(object sender, RoutedEventArgs e)
+    private async void Edit_Click(object sender, RoutedEventArgs e)
     {
         var vm = App.Services.GetRequiredService<DriverViewModel>();
         if (vm.SelectedItem == null) return;
@@ -38,7 +38,7 @@ public partial class DriversPage : UserControl
         var dialog = new DriverDialog();
         if (dialog.ShowDialog() == true)
         {
-            vm.SaveAsync().ConfigureAwait(false);
+            await vm.SaveAsync();
         }
     }
 
@@ -53,5 +53,14 @@ public partial class DriversPage : UserControl
         {
             await vm.DeleteAsync();
         }
+    }
+
+    private void Details_Click(object sender, RoutedEventArgs e)
+    {
+        var vm = App.Services.GetRequiredService<DriverViewModel>();
+        if (vm.SelectedItem == null) return;
+
+        var dialog = new Views.Dialogs.DetailsDialog(vm.SelectedItem);
+        dialog.ShowDialog();
     }
 }

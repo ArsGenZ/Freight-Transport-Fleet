@@ -85,22 +85,14 @@ public class CustomerViewModel : BaseViewModel
     public void StartAdd()
     {
         _editingItem = new Customer();
+        SelectedItem = _editingItem;
         IsEditMode = true;
     }
 
     public void StartEdit()
     {
         if (SelectedItem == null) return;
-        _editingItem = new Customer
-        {
-            Id = SelectedItem.Id,
-            Name = SelectedItem.Name,
-            ContactPerson = SelectedItem.ContactPerson,
-            Phone = SelectedItem.Phone,
-            Email = SelectedItem.Email,
-            Address = SelectedItem.Address,
-            Inn = SelectedItem.Inn
-        };
+        _editingItem = SelectedItem;
         IsEditMode = true;
     }
 

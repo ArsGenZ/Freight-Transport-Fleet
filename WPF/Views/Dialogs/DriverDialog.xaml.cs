@@ -33,12 +33,30 @@ public partial class DriverDialog : Window
         }
 
         if (string.IsNullOrWhiteSpace(_vm.SelectedItem?.LicenseNumber))
-        {
-            MessageBox.Show("Заполните номер ВУ", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
+                {
+                    MessageBox.Show("Заполните номер ВУ", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
 
-        DialogResult = true;
+                if (_vm.SelectedItem!.LicenseExpiryDate == DateOnly.MinValue)
+                {
+                    MessageBox.Show("Укажите срок действия водительского удостоверения", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                if (_vm.SelectedItem.BirthDate == DateOnly.MinValue)
+                {
+                    MessageBox.Show("Укажите дату рождения", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                if (_vm.SelectedItem.HireDate == DateOnly.MinValue)
+                {
+                    MessageBox.Show("Укажите дату приёма на работу", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                DialogResult = true;
         Close();
     }
 

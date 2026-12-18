@@ -41,6 +41,17 @@ public class TripViewModel : BaseViewModel
         }
     }
 
+    /// <summary>
+    /// Доступные статусы рейса для выпадающего списка.
+    /// </summary>
+    public ObservableCollection<string> AvailableStatuses { get; } = new()
+    {
+        "Planned",
+        "InProgress",
+        "Completed",
+        "Cancelled"
+    };
+
     public bool IsEditMode
     {
         get => _isEditMode;
@@ -94,35 +105,25 @@ public class TripViewModel : BaseViewModel
         SelectedItem = null;
     }
 
-    private void StartAdd()
+    public void StartAdd()
     {
-        _editingItem = new Trip();
-        IsEditMode = true;
-    }
-
-    private void StartEdit()
-    {
-        if (SelectedItem == null) return;
         _editingItem = new Trip
         {
-            Id = SelectedItem.Id,
-            TripNumber = SelectedItem.TripNumber,
-            DepartureDate = SelectedItem.DepartureDate,
-            ArrivalDate = SelectedItem.ArrivalDate,
-            Status = SelectedItem.Status,
-            VehicleId = SelectedItem.VehicleId,
-            DriverId = SelectedItem.DriverId,
-            CustomerId = SelectedItem.CustomerId,
-            OriginCity = SelectedItem.OriginCity,
-            DestinationCity = SelectedItem.DestinationCity,
-            DistanceKm = SelectedItem.DistanceKm,
-            Cost = SelectedItem.Cost,
-            Notes = SelectedItem.Notes
-        };
+                    Status = "Planned",
+                    DepartureDate = DateTime.Today
+                            };
+        SelectedItem = _editingItem;
         IsEditMode = true;
     }
 
-    private async Task DeleteAsync()
+    public void StartEdit()
+    {
+        if (SelectedItem == null) return;
+        _editingItem = SelectedItem;
+        IsEditMode = true;
+    }
+
+    public async Task DeleteAsync()
     {
         if (SelectedItem == null) return;
         await _uow.Trips.DeleteAsync(SelectedItem.Id);
@@ -130,9 +131,15 @@ public class TripViewModel : BaseViewModel
         await LoadDataAsync();
     }
 
-    private async Task SaveAsync()
+    public async Task SaveAsync()
     {
         if (_editingItem == null) return;
+
+        // Конвертируем DateTime в UTC для PostgreSQL (требует Kind = Utc)
+        if (_editingItem.DepartureDate.Kind != DateTimeKind.Utc)
+            _editingItem.DepartureDate = DateTime.SpecifyKind(_editingItem.DepartureDate, DateTimeKind.Utc);
+        if (_editingItem.ArrivalDate.HasValue && _editingItem.ArrivalDate.Value.Kind != DateTimeKind.Utc)
+            _editingItem.ArrivalDate = DateTime.SpecifyKind(_editingItem.ArrivalDate.Value, DateTimeKind.Utc);
 
         if (_editingItem.Id == 0)
         {
@@ -153,5 +160,37 @@ public class TripViewModel : BaseViewModel
     {
         IsEditMode = false;
         _editingItem = null;
+    }
+
+    /// <summary>
+    /// Проверяет, не занят ли выбранный водитель или машина другим активным рейсом.
+    /// Активные статусы: Planned, InProgress.
+    /// </summary>
+    public bool IsDriverAndVehicleAvailable(Trip trip)
+    {
+        if (trip.DriverId == 0 || trip.VehicleId == 0)
+            return true;
+
+        var activeStatuses = new[] { "Planned", "InProgress" };
+
+        foreach (var existing in Items)
+        {
+            // Пропускаем сам редактируемый рейс
+            if (existing.Id == trip.Id)
+                continue;
+
+            if (!activeStatuses.Contains(existing.Status))
+                continue;
+
+            // Конфликт по водителю
+            if (existing.DriverId == trip.DriverId)
+                return false;
+
+            // Конфликт по машине
+            if (existing.VehicleId == trip.VehicleId)
+                return false;
+        }
+
+        return true;
     }
 }

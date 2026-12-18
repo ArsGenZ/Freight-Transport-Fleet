@@ -16,7 +16,7 @@ public partial class UsersPage : UserControl
         InitializeComponent();
     }
 
-    private void Add_Click(object sender, RoutedEventArgs e)
+    private async void Add_Click(object sender, RoutedEventArgs e)
     {
         var vm = App.Services.GetRequiredService<UserViewModel>();
         vm.StartAdd();
@@ -24,11 +24,11 @@ public partial class UsersPage : UserControl
         var dialog = new UserDialog();
         if (dialog.ShowDialog() == true)
         {
-            vm.SaveAsync().ConfigureAwait(false);
+            await vm.SaveAsync();
         }
     }
 
-    private void Edit_Click(object sender, RoutedEventArgs e)
+    private async void Edit_Click(object sender, RoutedEventArgs e)
     {
         var vm = App.Services.GetRequiredService<UserViewModel>();
         if (vm.SelectedItem == null) return;
@@ -38,7 +38,7 @@ public partial class UsersPage : UserControl
         var dialog = new UserDialog();
         if (dialog.ShowDialog() == true)
         {
-            vm.SaveAsync().ConfigureAwait(false);
+            await vm.SaveAsync();
         }
     }
 
@@ -53,5 +53,14 @@ public partial class UsersPage : UserControl
         {
             await vm.DeleteAsync();
         }
+    }
+
+    private void Details_Click(object sender, RoutedEventArgs e)
+    {
+        var vm = App.Services.GetRequiredService<UserViewModel>();
+        if (vm.SelectedItem == null) return;
+
+        var dialog = new Views.Dialogs.DetailsDialog(vm.SelectedItem);
+        dialog.ShowDialog();
     }
 }
