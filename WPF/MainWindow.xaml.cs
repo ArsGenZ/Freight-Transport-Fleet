@@ -54,4 +54,9 @@ public partial class MainWindow : Window
     {
         _navigationService.NavigateTo(new MaintenancePage());
     }
+
+    private void Dashboard_Click(object sender, RoutedEventArgs e)
+    {
+        _navigationService.NavigateTo(new DashboardPage());
+    }
 }

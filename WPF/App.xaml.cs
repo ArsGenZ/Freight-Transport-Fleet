@@ -1,8 +1,11 @@
-﻿using System.Windows;
+﻿using System;
+using System.Windows;
+using System.Windows.Threading;
 using FreightTransportFleet.Domain.Repositories;
 using FreightTransportFleet.Infrastructure.Data;
 using FreightTransportFleet.Infrastructure.Repositories;
 using FreightTransportFleet.ViewModel;
+using FreightTransportFleet.WPF.Views;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,64 +29,122 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        // 1. Загружаем конфигурацию из appsettings.json
-        // AppContext.BaseDirectory — папка со собранной сборкой, там лежит скопированный appsettings.json
-        var baseDir = AppContext.BaseDirectory;
-        var config = new ConfigurationBuilder()
-            .SetBasePath(baseDir)
-            .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-            .Build();
-        Configuration = config;
+        // Обработчик необработанных исключений в UI-потоке
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
 
-        // 2. Настраиваем DI-контейнер
-        var services = new ServiceCollection();
-
-        // Читаем строку подключения из appsettings.json (не из кода!)
-        var connectionString = config.GetConnectionString("DefaultConnection");
-
-        // Регистрируем AppDbContext с провайдером Npgsql
-        services.AddDbContext<AppDbContext>(options =>
-            options.UseNpgsql(connectionString));
-
-        // Регистрируем Unit of Work и все репозитории (Scoped — на время жизни запроса/окна)
-        services.AddScoped<IUnitOfWork, UnitOfWork>();
-        services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().Users);
-        services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().Drivers);
-        services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().Vehicles);
-        services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().Customers);
-        services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().Trips);
-        services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().Maintenances);
-        services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().FuelTransactions);
-        services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().AuditLogs);
-
-        // Регистрируем все ViewModel (Scoped — новые экземпляры для каждого окна)
-        services.AddScoped<MainViewModel>();
-        services.AddScoped<DriverViewModel>();
-        services.AddScoped<VehicleViewModel>();
-        services.AddScoped<CustomerViewModel>();
-        services.AddScoped<UserViewModel>();
-        services.AddScoped<TripViewModel>();
-        services.AddScoped<MaintenanceViewModel>();
-        services.AddScoped<FuelTransactionViewModel>();
-        services.AddScoped<AuditLogViewModel>();
-
-        Services = services.BuildServiceProvider();
-
-        // 3. Заполняем базу стартовыми данными, если таблицы пустые
         try
         {
-            using (var scope = Services.CreateScope())
+            // 1. Загружаем конфигурацию из appsettings.json
+            var baseDir = AppContext.BaseDirectory;
+            var config = new ConfigurationBuilder()
+                .SetBasePath(baseDir)
+                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+                .Build();
+            Configuration = config;
+
+            // 2. Настраиваем DI-контейнер
+            var services = new ServiceCollection();
+
+            var connectionString = config.GetConnectionString("DefaultConnection");
+
+            services.AddDbContext<AppDbContext>(options =>
+                options.UseNpgsql(connectionString));
+
+            services.AddScoped<IUnitOfWork, UnitOfWork>();
+            services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().Users);
+            services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().Drivers);
+            services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().Vehicles);
+            services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().Customers);
+            services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().Trips);
+            services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().Maintenances);
+            services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().FuelTransactions);
+            services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().AuditLogs);
+
+            services.AddScoped<MainViewModel>();
+            services.AddScoped<DriverViewModel>();
+            services.AddScoped<VehicleViewModel>();
+            services.AddScoped<CustomerViewModel>();
+            services.AddScoped<UserViewModel>();
+            services.AddScoped<TripViewModel>();
+            services.AddScoped<MaintenanceViewModel>();
+            services.AddScoped<FuelTransactionViewModel>();
+            services.AddScoped<AuditLogViewModel>();
+            services.AddScoped<DashboardViewModel>();
+            services.AddScoped<LoginViewModel>(sp => new LoginViewModel(
+                sp.GetRequiredService<IUnitOfWork>(),
+                sp
+            ));
+
+            Services = services.BuildServiceProvider();
+
+            // 3. Заполняем базу стартовыми данными, если таблицы пустые
+            try
             {
-                var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                DbInitializer.Initialize(dbContext);
+                using (var scope = Services.CreateScope())
+                {
+                    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                    DbInitializer.Initialize(dbContext);
+                }
             }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"DbInitializer warning: {ex.Message}");
+            }
+
+            base.OnStartup(e);
+
+            // 4. Запрещаем автоматическое завершение при закрытии любого окна
+            // — будем завершать приложение явно после закрытия главного окна
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+
+            // 5. Показываем окно входа как обычное окно (не модальное диалоговое)
+            var loginWindow = new LoginWindow();
+            loginWindow.Show();
         }
         catch (Exception ex)
         {
-            // Стартовые данные не критичны — приложение должно запуститься даже если сидер не отработал
-            System.Diagnostics.Debug.WriteLine($"DbInitializer warning: {ex.Message}");
+            MessageBox.Show($"Критическая ошибка запуска:\n{ex}", "Ошибка",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+            Current.Shutdown();
         }
-
-        base.OnStartup(e);
     }
-}
+
+    /// <summary>
+    /// Вызывается из LoginWindow после успешной авторизации.
+    /// Скрывает окно входа и показывает главное окно.
+    /// </summary>
+    public static void OnLoginSucceeded()
+    {
+        try
+        {
+            var mainWindow = new MainWindow();
+            Current.MainWindow = mainWindow;
+            mainWindow.WindowState = WindowState.Normal;
+            mainWindow.Topmost = true;
+            mainWindow.Show();
+            mainWindow.Activate();
+            mainWindow.Topmost = false;
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Ошибка открытия главного окна:\n{ex}", "Ошибка",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+            Current.Shutdown();
+        }
+    }
+
+    /// <summary>
+    /// Вызывается из LoginWindow при нажатии "Отмена" — завершает приложение.
+    /// </summary>
+    public static void OnLoginCancelled()
+    {
+        Current.Shutdown();
+    }
+
+    private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        MessageBox.Show($"Необработанное исключение:\n{e.Exception}", "Ошибка приложения",
+            MessageBoxButton.OK, MessageBoxImage.Error);
+        e.Handled = true;
+    }
+}

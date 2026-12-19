@@ -1,0 +1,133 @@
+<UserControl x:Class="FreightTransportFleet.WPF.Views.Pages.DashboardPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      mc:Ignorable="d"
+      d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.Resources>
+        <Style x:Key="StatCard" TargetType="Border">
+            <Setter Property="Background" Value="#ecf0f1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="15"/>
+            <Setter Property="Margin" Value="8"/>
+        </Style>
+
+        <Style x:Key="StatValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="32"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#2c3e50"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="StatLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="#7f8c8d"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,8,0,0"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок и кнопка обновления -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,20">
+            <TextBlock Text="Дашборд — общая статистика автопарка"
+                       FontSize="20" FontWeight="Bold" Foreground="#2c3e50"/>
+            <Button Content="Обновить" Command="{Binding Source={StaticResource Locator}, Path=Dashboard.RefreshCommand}"
+                    Width="100" Margin="20,0,0,0"
+                    Background="#2c3e50" Foreground="White" BorderThickness="0"/>
+        </StackPanel>
+
+        <!-- Карточки статистики -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Транспорт -->
+            <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource StatCard}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Source={StaticResource Locator}, Path=Dashboard.VehicleCount}"
+                               Style="{StaticResource StatValue}"/>
+                    <TextBlock Text="Транспортных средств" Style="{StaticResource StatLabel}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Водители -->
+            <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource StatCard}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Source={StaticResource Locator}, Path=Dashboard.DriverCount}"
+                               Style="{StaticResource StatValue}"/>
+                    <TextBlock Text="Водителей" Style="{StaticResource StatLabel}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Заказчики -->
+            <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource StatCard}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Source={StaticResource Locator}, Path=Dashboard.CustomerCount}"
+                               Style="{StaticResource StatValue}"/>
+                    <TextBlock Text="Заказчиков" Style="{StaticResource StatLabel}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Активные рейсы -->
+            <Border Grid.Row="0" Grid.Column="3" Style="{StaticResource StatCard}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Source={StaticResource Locator}, Path=Dashboard.ActiveTripsCount}"
+                               Style="{StaticResource StatValue}"/>
+                    <TextBlock Text="Активных рейсов" Style="{StaticResource StatLabel}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Завершённые рейсы -->
+            <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource StatCard}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Source={StaticResource Locator}, Path=Dashboard.CompletedTripsCount}"
+                               Style="{StaticResource StatValue}"/>
+                    <TextBlock Text="Завершённых рейсов" Style="{StaticResource StatLabel}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Расходы топлива за месяц -->
+            <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource StatCard}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Source={StaticResource Locator}, Path=Dashboard.FuelCostMonth, StringFormat=N2}"
+                               Style="{StaticResource StatValue}"/>
+                    <TextBlock Text="Расходы топлива за месяц (руб.)" Style="{StaticResource StatLabel}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Заправки за месяц -->
+            <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource StatCard}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Source={StaticResource Locator}, Path=Dashboard.FuelTransactionsCount}"
+                               Style="{StaticResource StatValue}"/>
+                    <TextBlock Text="Заправок за месяц" Style="{StaticResource StatLabel}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Записи ТО -->
+            <Border Grid.Row="1" Grid.Column="3" Style="{StaticResource StatCard}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Source={StaticResource Locator}, Path=Dashboard.MaintenanceCount}"
+                               Style="{StaticResource StatValue}"/>
+                    <TextBlock Text="Записей ТО / ремонта" Style="{StaticResource StatLabel}"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

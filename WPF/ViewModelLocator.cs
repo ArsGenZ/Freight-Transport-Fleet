@@ -19,5 +19,6 @@ public class ViewModelLocator
     public static MaintenanceViewModel Maintenance => App.Services.GetRequiredService<MaintenanceViewModel>();
     public static FuelTransactionViewModel FuelTransactions => App.Services.GetRequiredService<FuelTransactionViewModel>();
     public static AuditLogViewModel AuditLog => App.Services.GetRequiredService<AuditLogViewModel>();
+    public static DashboardViewModel Dashboard => App.Services.GetRequiredService<DashboardViewModel>();
     public static MainViewModel Main => App.Services.GetRequiredService<MainViewModel>();
 }
