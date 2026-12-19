@@ -19,6 +19,7 @@ public class TripViewModel : BaseViewModel
     private bool _isEditMode;
     private Trip? _editingItem;
 
+    /// Список рейсов, отображаемый в таблице
     public ObservableCollection<Trip> Items
     {
         get => _items;
@@ -90,6 +91,7 @@ public class TripViewModel : BaseViewModel
         _ = LoadDataAsync();
     }
 
+    /// Загружает рейсы из БД с учётом строки поиска, сортирует по дате отправления
     private async Task LoadDataAsync()
     {
         var list = await _uow.Trips.GetAllAsync();
@@ -105,6 +107,7 @@ public class TripViewModel : BaseViewModel
         SelectedItem = null;
     }
 
+    /// Начало создания нового рейса: статус по умолчанию — Planned
     public void StartAdd()
     {
         _editingItem = new Trip
@@ -116,6 +119,7 @@ public class TripViewModel : BaseViewModel
         IsEditMode = true;
     }
 
+    /// Переход в режим редактирования выбранного рейса
     public void StartEdit()
     {
         if (SelectedItem == null) return;
@@ -123,6 +127,7 @@ public class TripViewModel : BaseViewModel
         IsEditMode = true;
     }
 
+    /// Удаляет выбранный рейс и перечитывает список
     public async Task DeleteAsync()
     {
         if (SelectedItem == null) return;
@@ -131,6 +136,7 @@ public class TripViewModel : BaseViewModel
         await LoadDataAsync();
     }
 
+    /// Сохраняет рейс: новый добавляется, существующий обновляется
     public async Task SaveAsync()
     {
         if (_editingItem == null) return;
@@ -171,6 +177,7 @@ public class TripViewModel : BaseViewModel
         if (trip.DriverId == 0 || trip.VehicleId == 0)
             return true;
 
+        // Статусы, которые «держат» за собой водителя и машину
         var activeStatuses = new[] { "Planned", "InProgress" };
 
         foreach (var existing in Items)

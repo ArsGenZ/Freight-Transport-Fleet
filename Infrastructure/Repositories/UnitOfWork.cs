@@ -12,6 +12,7 @@ public class UnitOfWork : IUnitOfWork
 {
     private readonly AppDbContext _context;
 
+    /// Репозитории доступа к данным (создаются один раз в конструкторе)
     public IUserRepository Users { get; }
     public IRepository<Driver> Drivers { get; }
     public IVehicleRepository Vehicles { get; }
@@ -62,6 +63,7 @@ public class UnitOfWork : IUnitOfWork
         }
     }
 
+    /// Освобождает контекст БД
     public void Dispose()
     {
         _context.Dispose();

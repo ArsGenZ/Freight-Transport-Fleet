@@ -25,48 +25,56 @@ public class DashboardViewModel : BaseViewModel
     private int _fuelTransactionsCount;
     private int _maintenanceCount;
 
+    /// Количество транспортных средств
     public int VehicleCount
     {
         get => _vehicleCount;
         set => Set(ref _vehicleCount, value);
     }
 
+    /// Количество водителей
     public int DriverCount
     {
         get => _driverCount;
         set => Set(ref _driverCount, value);
     }
 
+    /// Количество заказчиков
     public int CustomerCount
     {
         get => _customerCount;
         set => Set(ref _customerCount, value);
     }
 
+    /// Число рейсов в пути
     public int ActiveTripsCount
     {
         get => _activeTripsCount;
         set => Set(ref _activeTripsCount, value);
     }
 
+    /// Число завершённых рейсов
     public int CompletedTripsCount
     {
         get => _completedTripsCount;
         set => Set(ref _completedTripsCount, value);
     }
 
+    /// Сумма затрат на топливо за текущий месяц
     public decimal FuelCostMonth
     {
         get => _fuelCostMonth;
         set => Set(ref _fuelCostMonth, value);
     }
 
+    /// Количество заправок за текущий месяц
     public int FuelTransactionsCount
     {
         get => _fuelTransactionsCount;
         set => Set(ref _fuelTransactionsCount, value);
     }
 
+    /// Количество записей о ТО
     public int MaintenanceCount
     {
         get => _maintenanceCount;
@@ -82,6 +90,7 @@ public class DashboardViewModel : BaseViewModel
         _ = LoadStatisticsAsync();
     }
 
+    /// Считает все показатели дашборда через репозитории UnitOfWork
     private async Task LoadStatisticsAsync()
     {
         // Количество транспортных средств

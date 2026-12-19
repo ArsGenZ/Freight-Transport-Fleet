@@ -9,6 +9,7 @@ namespace FreightTransportFleet.Infrastructure.Data;
 /// </summary>
 public static class DbInitializer
 {
+    /// Последовательно заполняет каждую таблицу, если она пуста
     public static void Initialize(AppDbContext context)
     {
         // Убеждаемся, что БД доступна (для существующей БД это не создаёт таблицы заново)
@@ -22,6 +23,7 @@ public static class DbInitializer
         context.SaveChanges();
     }
 
+    /// Три учётные записи: admin / dispatcher / operator (пароли — см. LoginPassword.md)
     private static void SeedUsers(AppDbContext context)
     {
         if (context.Users.Any()) return;
@@ -51,6 +53,7 @@ public static class DbInitializer
         );
     }
 
+    /// Два заказчика перевозок
     private static void SeedCustomers(AppDbContext context)
     {
         if (context.Customers.Any()) return;
@@ -77,6 +80,7 @@ public static class DbInitializer
         );
     }
 
+    /// Два водителя с действующими правами
     private static void SeedDrivers(AppDbContext context)
     {
         if (context.Drivers.Any()) return;
@@ -109,6 +113,7 @@ public static class DbInitializer
         );
     }
 
+    /// Два транспортных средства: грузовик и фургон
     private static void SeedVehicles(AppDbContext context)
     {
         if (context.Vehicles.Any()) return;

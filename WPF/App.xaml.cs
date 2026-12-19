@@ -18,6 +18,7 @@ namespace FreightTransportFleet.WPF;
 /// </summary>
 public partial class App : Application
 {
+    /// Файл журнала всех этапов запуска приложения
     private static readonly string LogPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "FreightTransportFleet", "app.log");
@@ -32,6 +33,8 @@ public partial class App : Application
     /// </summary>
     public static IServiceProvider Services { get; private set; } = null!;
 
+    /// Точка входа: загружает конфигурацию, собирает DI-контейнер,
+    /// инициализирует БД и показывает окно входа
     protected override void OnStartup(StartupEventArgs e)
     {
         // Обработчик необработанных исключений в UI-потоке
@@ -54,12 +57,14 @@ public partial class App : Application
             // 2. Настраиваем DI-контейнер
             var services = new ServiceCollection();
 
+            // Строка подключения к PostgreSQL из appsettings.json
             var connectionString = config.GetConnectionString("DefaultConnection");
             Log($"ConnectionString: {connectionString}");
 
             services.AddDbContext<AppDbContext>(options =>
                 options.UseNpgsql(connectionString));
 
+            // Репозитории и UnitOfWork живут в рамках одной DI-области
             services.AddScoped<IUnitOfWork, UnitOfWork>();
             services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().Users);
             services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().Drivers);
@@ -70,6 +75,7 @@ public partial class App : Application
             services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().FuelTransactions);
             services.AddScoped(sp => sp.GetRequiredService<IUnitOfWork>().AuditLogs);
 
+            // Все ViewModel регистрируются как Scoped-сервисы
             services.AddScoped<MainViewModel>();
             services.AddScoped<DriverViewModel>();
             services.AddScoped<VehicleViewModel>();
@@ -171,6 +177,8 @@ public partial class App : Application
         Current.Shutdown();
     }
 
+    /// Последний рубеж: логирует и показывает необработанные ошибки UI-потока,
+    /// не давая приложению упасть молча
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         Log($"НЕОБРАБОТАННОЕ ИСКЛЮЧЕНИЕ: {e.Exception}");
@@ -183,6 +191,7 @@ public partial class App : Application
         e.Handled = true;
     }
 
+    /// Помечает время и пишет сообщение в файл журнала
     private static void Log(string message)
     {
         try

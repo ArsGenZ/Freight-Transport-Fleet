@@ -24,6 +24,7 @@ public class Repository<T> : IRepository<T> where T : class
         _dbSet = context.Set<T>();
     }
 
+    /// Возвращает все записи без трекинга; include позволяет подключить связанные таблицы
     public async Task<IEnumerable<T>> GetAllAsync(Func<IQueryable<T>, IQueryable<T>>? include = null)
         {
             try
@@ -40,6 +41,7 @@ public class Repository<T> : IRepository<T> where T : class
         }
     }
 
+    /// Поиск по первичному ключу (свойство Id через EF.Property)
     public async Task<T?> GetByIdAsync(int id)
     {
         try
@@ -52,6 +54,7 @@ public class Repository<T> : IRepository<T> where T : class
         }
     }
 
+    /// Фильтрация на стороне сервера по переданному предикату
     public async Task<IEnumerable<T>> FindAsync(System.Linq.Expressions.Expression<Func<T, bool>> predicate)
     {
         try
@@ -115,6 +118,7 @@ public class Repository<T> : IRepository<T> where T : class
         }
     }
 
+    /// Проверка существования записи с указанным Id
     public async Task<bool> ExistsAsync(int id)
     {
         try

@@ -15,10 +15,12 @@ namespace FreightTransportFleet.WPF;
 /// </summary>
 public partial class MainWindow : Window
 {
+    /// Общий файл журнала приложения
     private static readonly string LogPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "FreightTransportFleet", "app.log");
 
+    /// Сервис, подменяющий содержимое области MainContent
     private readonly NavigationService _navigationService;
 
     public MainWindow()
@@ -71,6 +73,8 @@ public partial class MainWindow : Window
         catch { }
     }
 
+    /// Переход к разделу пользователей с повторной проверкой прав (кнопка скрыта
+    /// для не-админов, но защита нужна на случай прямого вызова)
     private void Users_Click(object sender, RoutedEventArgs e)
         {
             var role = FreightTransportFleet.WPF.App.Services.GetRequiredService<MainViewModel>().CurrentUserRole;

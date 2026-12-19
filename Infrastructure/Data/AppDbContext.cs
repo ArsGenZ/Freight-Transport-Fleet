@@ -5,6 +5,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FreightTransportFleet.Infrastructure.Data;
 
+/// <summary>
+/// Контекст базы данных PostgreSQL «TransportFleetDB»: наборы сущностей
+/// и правила их отображения на таблицы (EF Core, подход Database First).
+/// </summary>
 public partial class AppDbContext : DbContext
 {
     public AppDbContext()
@@ -16,6 +20,7 @@ public partial class AppDbContext : DbContext
     {
     }
 
+    /// <summary>Наборы данных (таблицы) для каждой сущности автопарка.</summary>
     public virtual DbSet<AuditLog> AuditLogs { get; set; }
 
     public virtual DbSet<Customer> Customers { get; set; }
@@ -34,12 +39,14 @@ public partial class AppDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // Расширение citext — регистронезависимый текст (логин, госномер)
         modelBuilder.HasPostgresExtension("citext");
 
         modelBuilder.Entity<AuditLog>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("audit_log_pkey");
 
+            // Конфигурация таблицы журнала действий
             entity.ToTable("audit_log", tb => tb.HasComment("Журнал действий пользователей"));
 
             entity.HasIndex(e => e.CreatedAt, "ix_audit_created").IsDescending();
@@ -72,6 +79,7 @@ public partial class AppDbContext : DbContext
         {
             entity.HasKey(e => e.Id).HasName("customers_pkey");
 
+            // Конфигурация таблицы заказчиков
             entity.ToTable("customers", tb => tb.HasComment("Заказчики перевозок"));
 
             entity.Property(e => e.Id).HasColumnName("id");
@@ -99,6 +107,7 @@ public partial class AppDbContext : DbContext
         {
             entity.HasKey(e => e.Id).HasName("drivers_pkey");
 
+            // Конфигурация таблицы водителей
             entity.ToTable("drivers", tb => tb.HasComment("Водители: документы, стаж, статус"));
 
             entity.HasIndex(e => e.LicenseNumber, "ux_drivers_license").IsUnique();
@@ -132,6 +141,7 @@ public partial class AppDbContext : DbContext
         {
             entity.HasKey(e => e.Id).HasName("fuel_transactions_pkey");
 
+            // Конфигурация таблицы заправок
             entity.ToTable("fuel_transactions", tb => tb.HasComment("Заправки: топливо, объём, стоимость, одометр"));
 
             entity.HasIndex(e => e.DriverId, "ix_fuel_driver");
@@ -173,6 +183,7 @@ public partial class AppDbContext : DbContext
         {
             entity.HasKey(e => e.Id).HasName("maintenances_pkey");
 
+            // Конфигурация таблицы ТО и ремонтов
             entity.ToTable("maintenances", tb => tb.HasComment("Журнал технического обслуживания и ремонтов"));
 
             entity.HasIndex(e => new { e.VehicleId, e.ServiceDate }, "ix_maint_vehicle_date").IsDescending(false, true);
@@ -202,6 +213,7 @@ public partial class AppDbContext : DbContext
         {
             entity.HasKey(e => e.Id).HasName("trips_pkey");
 
+            // Конфигурация таблицы рейсов
             entity.ToTable("trips", tb => tb.HasComment("Рейсы: заявка + путевой лист"));
 
             entity.HasIndex(e => e.CustomerId, "ix_trips_customer");
@@ -263,6 +275,7 @@ public partial class AppDbContext : DbContext
         {
             entity.HasKey(e => e.Id).HasName("users_pkey");
 
+            // Конфигурация таблицы пользователей
             entity.ToTable("users", tb => tb.HasComment("Пользователи системы и их роли"));
 
             entity.HasIndex(e => e.Username, "ux_users_username").IsUnique();
@@ -287,6 +300,7 @@ public partial class AppDbContext : DbContext
         {
             entity.HasKey(e => e.Id).HasName("vehicles_pkey");
 
+            // Конфигурация таблицы транспортных средств
             entity.ToTable("vehicles", tb => tb.HasComment("Автопарк: характеристики и состояние ТС"));
 
             entity.HasIndex(e => e.PlateNumber, "ux_vehicles_plate").IsUnique();
@@ -318,6 +332,7 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.Year).HasColumnName("year");
         });
 
+        // Подключение дополнительной конфигурации из других частей partial-класса
         OnModelCreatingPartial(modelBuilder);
     }
 

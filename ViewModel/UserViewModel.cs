@@ -84,6 +84,7 @@ public class UserViewModel : BaseViewModel
         _ = LoadDataAsync();
     }
 
+    /// Загружает пользователей с учётом поиска по логину, ФИО или роли
     private async Task LoadDataAsync()
     {
         var list = await _uow.Users.GetAllAsync();
@@ -99,6 +100,7 @@ public class UserViewModel : BaseViewModel
         SelectedItem = null;
     }
 
+    /// Новый пользователь создаётся с ролью Operator по умолчанию
     public void StartAdd()
     {
         _editingItem = new User
@@ -124,6 +126,7 @@ public class UserViewModel : BaseViewModel
         await LoadDataAsync();
     }
 
+    /// Сохраняет пользователя; для нового обязательно задаётся пароль
     public async Task SaveAsync()
     {
         if (_editingItem == null) return;
@@ -142,6 +145,7 @@ public class UserViewModel : BaseViewModel
 
         if (_editingItem.Id == 0)
         {
+            // Id == 0 означает новую запись — Id назначит база при вставке
             await _uow.Users.AddAsync(_editingItem);
         }
         else

@@ -10,6 +10,7 @@ namespace FreightTransportFleet.WPF;
 /// </summary>
 public sealed class DateOnlyToDateTimeConverter : IValueConverter
 {
+    /// DateTime (модель) -> DateOnly (форма)
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         switch (value)
@@ -25,6 +26,7 @@ public sealed class DateOnlyToDateTimeConverter : IValueConverter
         }
     }
 
+    /// DateOnly (форма) -> DateTime (модель)
     public object ConvertBack(object value, Type sourceType, object parameter, CultureInfo culture)
     {
         if (value is null)
