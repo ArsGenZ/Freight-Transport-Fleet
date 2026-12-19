@@ -18,7 +18,7 @@
             <StackPanel>
                 <TextBlock Text="АВТОПАРК" Foreground="White" FontWeight="Bold" FontSize="16" Margin="0,0,0,20"/>
 
-                <Button Content="Пользователи" Click="Users_Click" Margin="0,0,0,5" Height="35"
+                <Button x:Name="BtnUsers" Content="Пользователи" Click="Users_Click" Margin="0,0,0,5" Height="35"
                         Background="Transparent" Foreground="White" BorderThickness="0"
                         HorizontalAlignment="Stretch"/>
                 <Button Content="Водители" Click="Drivers_Click" Margin="0,0,0,5" Height="35"

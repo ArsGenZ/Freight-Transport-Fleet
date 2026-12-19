@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
@@ -17,6 +18,10 @@ namespace FreightTransportFleet.ViewModel;
 /// </summary>
 public class LoginViewModel : BaseViewModel
 {
+    private static readonly string LogPath = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "FreightTransportFleet", "app.log");
+
     private readonly IUnitOfWork _uow;
     private readonly IServiceProvider _serviceProvider;
     private string _username = string.Empty;
@@ -59,6 +64,7 @@ public class LoginViewModel : BaseViewModel
         _serviceProvider = serviceProvider;
         LoginCommand = new RelayCommand(async _ => await LoginAsync(), _ => CanLogin);
         CancelCommand = new RelayCommand(_ => CancelLogin());
+        Log("LoginViewModel created");
     }
 
     private async Task LoginAsync()
@@ -79,12 +85,14 @@ public class LoginViewModel : BaseViewModel
         }
 
         IsBusy = true;
+        Log($"LoginAsync started for user: {Username}");
 
         try
         {
             // Ищем пользователя по логину
             var users = await _uow.Users.FindAsync(u => u.Username == Username);
             var user = users.FirstOrDefault();
+            Log($"Users found: {users.Count()}, user null: {user == null}");
 
             if (user == null)
             {
@@ -94,6 +102,7 @@ public class LoginViewModel : BaseViewModel
 
             // Проверяем хеш пароля
             var passwordHash = HashPassword(Password);
+            Log($"Password hash computed, match: {user.PasswordHash == passwordHash}");
             if (user.PasswordHash != passwordHash)
             {
                 ErrorMessage = "Неверный пароль";
@@ -101,7 +110,9 @@ public class LoginViewModel : BaseViewModel
             }
 
             // Успешный вход — сохраняем текущего пользователя в сессию
+            Log("Getting MainViewModel from service provider");
             var mainViewModel = _serviceProvider.GetRequiredService<MainViewModel>();
+            Log($"MainViewModel obtained, setting user: {user.FullName}, role: {user.Role}");
             mainViewModel.CurrentUserName = user.FullName;
             mainViewModel.CurrentUserRole = user.Role;
 
@@ -115,14 +126,19 @@ public class LoginViewModel : BaseViewModel
                 CreatedAt = DateTime.UtcNow,
                 Details = $"Пользователь {user.Username} вошёл в систему"
             };
+            Log("Adding audit log and saving changes");
             await _uow.AuditLogs.AddAsync(auditLog);
             await _uow.SaveChangesAsync();
+            Log("Audit log saved");
 
-            // Закрываем окно входа
+            // Закрываем окно входа и открываем главное
+            Log("Raising LoginSucceeded event");
             LoginSucceeded?.Invoke(this, EventArgs.Empty);
+            Log("LoginSucceeded event raised");
         }
         catch (Exception ex)
         {
+            Log($"EXCEPTION in LoginAsync: {ex}");
             ErrorMessage = $"Ошибка входа: {ex.Message}";
         }
         finally
@@ -133,6 +149,7 @@ public class LoginViewModel : BaseViewModel
 
     private void CancelLogin()
     {
+        Log("CancelLogin");
         CancelRequested?.Invoke(this, EventArgs.Empty);
     }
 
@@ -145,4 +162,16 @@ public class LoginViewModel : BaseViewModel
 
     public event EventHandler? LoginSucceeded;
     public event EventHandler? CancelRequested;
-}
+
+    private static void Log(string message)
+    {
+        try
+        {
+            var dir = Path.GetDirectoryName(LogPath);
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                Directory.CreateDirectory(dir);
+            File.AppendAllText(LogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] LoginVM: {message}{Environment.NewLine}");
+        }
+        catch { }
+    }
+}

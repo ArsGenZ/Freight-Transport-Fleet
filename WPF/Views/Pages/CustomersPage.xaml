@@ -18,7 +18,7 @@
                      ToolTip="Поиск по названию или ИНН"/>
             <Button Content="Обновить" Command="{Binding Source={StaticResource Locator}, Path=Customers.RefreshCommand}"
                     Width="80" Margin="0,0,10,0"/>
-            <Button Content="Добавить" Click="Add_Click" Width="80" Margin="0,0,10,0"/>
+            <Button x:Name="BtnAdd" Content="Добавить" Click="Add_Click" Width="80" Margin="0,0,10,0"/>
         </StackPanel>
 
         <DataGrid Grid.Row="1"
@@ -34,9 +34,9 @@
         </DataGrid>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
-            <Button Content="Подробнее" Click="Details_Click" Width="90" Margin="0,0,10,0"/>
-            <Button Content="Редактировать" Click="Edit_Click" Width="90" Margin="0,0,10,0"/>
-            <Button Content="Удалить" Click="Delete_Click" Width="80"/>
+            <Button x:Name="BtnDetails" Content="Подробнее" Click="Details_Click" Width="90" Margin="0,0,10,0"/>
+            <Button x:Name="BtnEdit" Content="Редактировать" Click="Edit_Click" Width="90" Margin="0,0,10,0"/>
+            <Button x:Name="BtnDelete" Content="Удалить" Click="Delete_Click" Width="80"/>
         </StackPanel>
     </Grid>
 </UserControl>

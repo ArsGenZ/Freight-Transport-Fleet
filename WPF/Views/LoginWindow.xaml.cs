@@ -42,9 +42,12 @@ public partial class LoginWindow : Window
 
     private void OnLoginSucceeded(object? sender, EventArgs e)
     {
-        // Закрываем окно входа и открываем главное окно через App
-        Close();
+        // Сначала открываем главное окно (App.OnLoginSucceeded устанавливает
+        // Current.MainWindow = mainWindow), затем закрываем окно входа.
+        // При ShutdownMode = OnMainWindowClose закрытие LoginWindow не
+        // завершит приложение, т.к. основным окном уже является MainWindow.
         App.OnLoginSucceeded();
+        Close();
     }
 
     private void OnCancelRequested(object? sender, EventArgs e)

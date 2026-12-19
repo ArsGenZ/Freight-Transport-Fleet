@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using FreightTransportFleet.Domain.Repositories;
@@ -17,6 +18,10 @@ namespace FreightTransportFleet.WPF;
 /// </summary>
 public partial class App : Application
 {
+    private static readonly string LogPath = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "FreightTransportFleet", "app.log");
+
     /// <summary>
     /// Конфигурация приложения (чтение из appsettings.json)
     /// </summary>
@@ -34,18 +39,23 @@ public partial class App : Application
 
         try
         {
+            Log("=== Приложение запускается ===");
+
             // 1. Загружаем конфигурацию из appsettings.json
             var baseDir = AppContext.BaseDirectory;
+            Log($"BaseDir: {baseDir}");
             var config = new ConfigurationBuilder()
                 .SetBasePath(baseDir)
                 .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
                 .Build();
             Configuration = config;
+            Log("Конфигурация загружена");
 
             // 2. Настраиваем DI-контейнер
             var services = new ServiceCollection();
 
             var connectionString = config.GetConnectionString("DefaultConnection");
+            Log($"ConnectionString: {connectionString}");
 
             services.AddDbContext<AppDbContext>(options =>
                 options.UseNpgsql(connectionString));
@@ -76,6 +86,7 @@ public partial class App : Application
             ));
 
             Services = services.BuildServiceProvider();
+            Log("DI-контейнер собран");
 
             // 3. Заполняем базу стартовыми данными, если таблицы пустые
             try
@@ -83,40 +94,52 @@ public partial class App : Application
                 using (var scope = Services.CreateScope())
                 {
                     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                    Log("Вызов DbInitializer.Initialize");
                     DbInitializer.Initialize(dbContext);
+                    Log("DbInitializer.Initialize выполнен");
                 }
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"DbInitializer warning: {ex.Message}");
+                Log($"DbInitializer warning: {ex}");
             }
 
             base.OnStartup(e);
 
-            // 4. Запрещаем автоматическое завершение при закрытии любого окна
-            // — будем завершать приложение явно после закрытия главного окна
-            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            // 4. Устанавливаем окно входа как главное окно приложения
+            // и показываем его. При закрытии главного окна приложение завершится.
+            ShutdownMode = ShutdownMode.OnMainWindowClose;
+            Log("ShutdownMode = OnMainWindowClose");
 
-            // 5. Показываем окно входа как обычное окно (не модальное диалоговое)
+            Log("Создание LoginWindow");
             var loginWindow = new LoginWindow();
+            Current.MainWindow = loginWindow;
+            Log("Показ LoginWindow");
             loginWindow.Show();
+            Log("LoginWindow показан");
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Критическая ошибка запуска:\n{ex}", "Ошибка",
-                MessageBoxButton.OK, MessageBoxImage.Error);
-            Current.Shutdown();
+            Log($"КРИТИЧЕСКАЯ ОШИБКА запуска: {ex}");
+            try
+            {
+                MessageBox.Show($"Критическая ошибка запуска:\n{ex}", "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            catch { }
+            Current.Shutdown(1);
         }
     }
 
     /// <summary>
     /// Вызывается из LoginWindow после успешной авторизации.
-    /// Скрывает окно входа и показывает главное окно.
+    /// Показывает главное окно и скрывает окно входа.
     /// </summary>
     public static void OnLoginSucceeded()
     {
         try
         {
+            Log("=== OnLoginSucceeded ===");
             var mainWindow = new MainWindow();
             Current.MainWindow = mainWindow;
             mainWindow.WindowState = WindowState.Normal;
@@ -124,12 +147,18 @@ public partial class App : Application
             mainWindow.Show();
             mainWindow.Activate();
             mainWindow.Topmost = false;
+            Log("MainWindow показан");
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Ошибка открытия главного окна:\n{ex}", "Ошибка",
-                MessageBoxButton.OK, MessageBoxImage.Error);
-            Current.Shutdown();
+            Log($"Ошибка открытия главного окна: {ex}");
+            try
+            {
+                MessageBox.Show($"Ошибка открытия главного окна:\n{ex}", "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            catch { }
+            Current.Shutdown(1);
         }
     }
 
@@ -138,13 +167,31 @@ public partial class App : Application
     /// </summary>
     public static void OnLoginCancelled()
     {
+        Log("=== OnLoginCancelled ===");
         Current.Shutdown();
     }
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        MessageBox.Show($"Необработанное исключение:\n{e.Exception}", "Ошибка приложения",
-            MessageBoxButton.OK, MessageBoxImage.Error);
+        Log($"НЕОБРАБОТАННОЕ ИСКЛЮЧЕНИЕ: {e.Exception}");
+        try
+        {
+            MessageBox.Show($"Необработанное исключение:\n{e.Exception}", "Ошибка приложения",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        catch { }
         e.Handled = true;
+    }
+
+    private static void Log(string message)
+    {
+        try
+        {
+            var dir = Path.GetDirectoryName(LogPath);
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                Directory.CreateDirectory(dir);
+            File.AppendAllText(LogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}{Environment.NewLine}");
+        }
+        catch { }
     }
 }

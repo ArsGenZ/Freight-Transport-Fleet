@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using FreightTransportFleet.ViewModel;
+using FreightTransportFleet.WPF.Services;
 using FreightTransportFleet.WPF.Views.Dialogs;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -14,6 +15,17 @@ public partial class CustomersPage : UserControl
     public CustomersPage()
     {
         InitializeComponent();
+        ApplyRolePermissions();
+    }
+
+    private void ApplyRolePermissions()
+    {
+        var role = App.Services.GetRequiredService<MainViewModel>().CurrentUserRole;
+
+        bool canManage = RolePermissionService.CanManageStandard(role);
+        BtnAdd.Visibility = canManage ? Visibility.Visible : Visibility.Collapsed;
+        BtnEdit.Visibility = canManage ? Visibility.Visible : Visibility.Collapsed;
+        BtnDelete.Visibility = canManage ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private async void Add_Click(object sender, RoutedEventArgs e)
