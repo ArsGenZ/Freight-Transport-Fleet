@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using System.Windows.Input;
 using FreightTransportFleet.Domain.Entities;
 using FreightTransportFleet.Domain.Repositories;
+using Microsoft.EntityFrameworkCore;
 
 namespace FreightTransportFleet.ViewModel;
 
@@ -81,7 +82,9 @@ public class FuelTransactionViewModel : BaseViewModel
 
     private async Task LoadDataAsync()
     {
-        var list = await _uow.FuelTransactions.GetAllAsync();
+        var list = await _uow.FuelTransactions.GetAllAsync(q => q
+            .Include(ft => ft.Vehicle)
+            .Include(ft => ft.Driver));
         if (!string.IsNullOrWhiteSpace(SearchText))
         {
             var search = SearchText.ToLower();

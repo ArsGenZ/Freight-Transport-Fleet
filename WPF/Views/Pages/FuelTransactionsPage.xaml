@@ -27,8 +27,8 @@
                   AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Дата" Binding="{Binding FuelDate, StringFormat=dd.MM.yyyy}" Width="*"/>
-                <DataGridTextColumn Header="Транспорт" Binding="{Binding Vehicle.PlateNumber}" Width="*"/>
-                <DataGridTextColumn Header="Водитель" Binding="{Binding Driver.LastName}" Width="*"/>
+                <DataGridTextColumn Header="Транспорт" Binding="{Binding TransportDisplay}" Width="*"/>
+                <DataGridTextColumn Header="Водитель" Binding="{Binding DriverDisplay}" Width="*"/>
                 <DataGridTextColumn Header="Тип топлива" Binding="{Binding FuelType}" Width="*"/>
                 <DataGridTextColumn Header="Литров" Binding="{Binding QuantityLiters, StringFormat=N2}" Width="*"/>
                 <DataGridTextColumn Header="Цена/литр" Binding="{Binding PricePerLiter, StringFormat=N2}" Width="*"/>

@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Linq.Expressions;
 
 namespace FreightTransportFleet.Domain.Repositories;
@@ -9,7 +10,7 @@ namespace FreightTransportFleet.Domain.Repositories;
 public interface IRepository<T> where T : class
 {
     /// <summary>Получить все сущности.</summary>
-    Task<IEnumerable<T>> GetAllAsync();
+    Task<IEnumerable<T>> GetAllAsync(Func<IQueryable<T>, IQueryable<T>>? include = null);
 
     /// <summary>Получить сущность по идентификатору.</summary>
     Task<T?> GetByIdAsync(int id);

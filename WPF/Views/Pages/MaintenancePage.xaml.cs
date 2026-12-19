@@ -21,21 +21,21 @@ public partial class MaintenancePage : UserControl
         var vm = App.Services.GetRequiredService<MaintenanceViewModel>();
         vm.StartAdd();
 
-        var dialog = new MaintenanceDialog();
-        if (dialog.ShowDialog() == true)
-        {
-            await vm.SaveAsync();
-        }
-    }
+        var dialog = new MaintenanceDialog(vm);
+                if (dialog.ShowDialog() == true)
+                        {
+                            await vm.SaveAsync();
+                        }
+                    }
 
-    private async void Edit_Click(object sender, RoutedEventArgs e)
-    {
+                    private async void Edit_Click(object sender, RoutedEventArgs e)
+                    {
         var vm = App.Services.GetRequiredService<MaintenanceViewModel>();
         if (vm.SelectedItem == null) return;
 
         vm.StartEdit();
 
-        var dialog = new MaintenanceDialog();
+        var dialog = new MaintenanceDialog(vm);
         if (dialog.ShowDialog() == true)
         {
             await vm.SaveAsync();

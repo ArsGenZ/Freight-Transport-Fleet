@@ -1,4 +1,5 @@
 using System.Windows;
+using FreightTransportFleet.Domain.Entities;
 using FreightTransportFleet.ViewModel;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -11,20 +12,25 @@ public partial class MaintenanceDialog : Window
 {
     private readonly MaintenanceViewModel _vm;
 
-    public MaintenanceDialog()
-    {
-        InitializeComponent();
-        _vm = App.Services.GetRequiredService<MaintenanceViewModel>();
-        DataContext = _vm;
-    }
+    public MaintenanceDialog(MaintenanceViewModel vm)
+        {
+            InitializeComponent();
+            _vm = vm;
+            DataContext = vm;
+        }
 
     private void Save_Click(object sender, RoutedEventArgs e)
     {
         var item = _vm.SelectedItem;
-        if (item == null) return;
+                if (item == null) return;
 
-        // Валидация обязательных полей
-        if (item.VehicleId == 0)
+                // Синхронизируем навигацию с выбранным в комбобоксе транспортом,
+                // иначе при обновлении EF оставит старый VehicleId (или старый Vehicle).
+                if (VehicleCombo.SelectedItem is Vehicle vehicle)
+                    item.Vehicle = vehicle;
+
+                // Валидация обязательных полей
+                if (item.VehicleId == 0)
         {
             MessageBox.Show("Выберите транспортное средство", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;

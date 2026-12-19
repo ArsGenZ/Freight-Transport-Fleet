@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using System.Windows.Input;
 using FreightTransportFleet.Domain.Entities;
 using FreightTransportFleet.Domain.Repositories;
+using Microsoft.EntityFrameworkCore;
 
 namespace FreightTransportFleet.ViewModel;
 
@@ -80,7 +81,7 @@ public class MaintenanceViewModel : BaseViewModel
 
     private async Task LoadDataAsync()
     {
-        var list = await _uow.Maintenances.GetAllAsync();
+        var list = await _uow.Maintenances.GetAllAsync(q => q.Include(m => m.Vehicle));
         if (!string.IsNullOrWhiteSpace(SearchText))
         {
             var search = SearchText.ToLower();

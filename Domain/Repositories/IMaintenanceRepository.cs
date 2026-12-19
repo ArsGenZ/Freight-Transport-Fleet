@@ -7,4 +7,6 @@ namespace FreightTransportFleet.Domain.Repositories;
 /// </summary>
 public interface IMaintenanceRepository : IRepository<Maintenance>
 {
+    /// <summary>Получить все записи ТО вместе с транспортными средствами.</summary>
+    Task<IEnumerable<Maintenance>> GetAllWithVehicleAsync();
 }

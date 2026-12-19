@@ -1,8 +1,10 @@
+using System.Linq;
 using System.Linq.Expressions;
 using FreightTransportFleet.Domain.Entities;
 using FreightTransportFleet.Domain.Repositories;
 using FreightTransportFleet.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 
 namespace FreightTransportFleet.Infrastructure.Repositories;
 
@@ -22,12 +24,16 @@ public class Repository<T> : IRepository<T> where T : class
         _dbSet = context.Set<T>();
     }
 
-    public async Task<IEnumerable<T>> GetAllAsync()
-    {
-        try
+    public async Task<IEnumerable<T>> GetAllAsync(Func<IQueryable<T>, IQueryable<T>>? include = null)
         {
-            return await _dbSet.AsNoTracking().ToListAsync();
-        }
+            try
+            {
+                IQueryable<T> query = _dbSet.AsNoTracking();
+                if (include != null)
+                    query = include(query);
+
+                return await query.ToListAsync();
+            }
         catch (Exception ex)
         {
             throw new RepositoryException($"Ошибка при получении всех записей {typeof(T).Name}", ex);
@@ -71,17 +77,22 @@ public class Repository<T> : IRepository<T> where T : class
     }
 
     public async Task UpdateAsync(T entity)
-    {
-        try
         {
-            _dbSet.Update(entity);
-            await Task.CompletedTask;
+            try
+            {
+                // При редактировании в графе могут лежать новые экземпляры сущностей
+                // с теми же ключами, что и уже отслеживаемые (например, транспорт).
+                // Трекер сбрасываем, иначе Update выбросит InvalidOperationException
+                // о конфликте ключей.
+                ((IInfrastructure<DbContext>)_dbSet).Instance.ChangeTracker.Clear();
+                _dbSet.Update(entity);
+                await Task.CompletedTask;
+            }
+            catch (Exception ex)
+            {
+                throw new RepositoryException($"Ошибка при обновлении записи {typeof(T).Name}", ex);
+            }
         }
-        catch (Exception ex)
-        {
-            throw new RepositoryException($"Ошибка при обновлении записи {typeof(T).Name}", ex);
-        }
-    }
 
     public async Task DeleteAsync(int id)
     {
