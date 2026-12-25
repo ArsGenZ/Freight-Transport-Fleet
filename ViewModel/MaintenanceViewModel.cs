@@ -19,6 +19,7 @@ public class MaintenanceViewModel : BaseViewModel
     private string? _searchText;
     private bool _isEditMode;
     private Maintenance? _editingItem;
+    private int _selectedVehicleId;
 
     public ObservableCollection<Maintenance> Items
     {
@@ -27,10 +28,26 @@ public class MaintenanceViewModel : BaseViewModel
     }
 
     public Maintenance? SelectedItem
-    {
-        get => _selectedItem;
-        set => Set(ref _selectedItem, value);
-    }
+        {
+            get => _selectedItem;
+            set => Set(ref _selectedItem, value);
+        }
+
+        /// <summary>
+        /// Идентификатор транспортного средства, выбранного в диалоге обслуживания.
+        /// Отдельное свойство используется привязкой ComboBox, чтобы не конфликтовать
+        /// с двусторонней привязкой к SelectedItem.VehicleId.
+        /// </summary>
+        public int SelectedVehicleId
+        {
+            get => _selectedVehicleId;
+            set
+            {
+                if (!Set(ref _selectedVehicleId, value)) return;
+                if (SelectedItem != null)
+                    SelectedItem.VehicleId = value;
+            }
+        }
 
     public string? SearchText
     {
@@ -94,22 +111,24 @@ public class MaintenanceViewModel : BaseViewModel
     }
 
     public void StartAdd()
-    {
-        _editingItem = new Maintenance
         {
-                    Type = "Maintenance",
-                    ServiceDate = DateTime.Today
-                            };
-        SelectedItem = _editingItem;
-        IsEditMode = true;
-    }
+            _editingItem = new Maintenance
+            {
+                Type = "Maintenance",
+                ServiceDate = DateTime.Today
+            };
+            SelectedItem = _editingItem;
+            SelectedVehicleId = 0;
+            IsEditMode = true;
+        }
 
-    public void StartEdit()
-    {
-        if (SelectedItem == null) return;
-        _editingItem = SelectedItem;
-        IsEditMode = true;
-    }
+        public void StartEdit()
+        {
+            if (SelectedItem == null) return;
+            _editingItem = SelectedItem;
+            SelectedVehicleId = _editingItem.VehicleId;
+            IsEditMode = true;
+        }
 
     public async Task DeleteAsync()
     {
