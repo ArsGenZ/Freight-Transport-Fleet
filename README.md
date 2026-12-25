@@ -121,7 +121,7 @@ dotnet run --project WPF/FreightTransportFleet.WPF.csproj
 - **День 8:** Дашборд со статистикой, авторизация
 - **День 9:** Разделение прав доступа по ролям, рефакторинг MVVM
 
-### MVVM原则
+### MVVM
 
 - **View** — только визуальное представление, привязки через XAML, никакой бизнес-логики
 - **ViewModel** — не знает о конкретных окнах (Window), диалоги через `IDialogService`
@@ -145,6 +145,6 @@ dotnet run --project WPF/FreightTransportFleet.WPF.csproj
 
 ---
 
-**Статус:** В разработке (ウォrk in progress)  
+**Статус:** В разработке (work in progress)  
 **Версия:** 1.0.0  
 **Последнее обновление:** Декабрь 2026
