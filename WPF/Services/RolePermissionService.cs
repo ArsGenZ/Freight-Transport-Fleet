@@ -19,6 +19,10 @@ public static class RolePermissionService
     public static bool CanManageMaintenanceFuel(string? role)
         => role is "Admin" or "Operator";
 
+    /// <summary>Может ли пользователь добавлять/редактировать рейсы</summary>
+    public static bool CanManageTrips(string? role)
+        => role is "Admin" or "Operator";
+
     /// <summary>Может ли пользователь удалять любые записи</summary>
     public static bool CanDelete(string? role) => role == "Admin";
 
@@ -28,5 +32,13 @@ public static class RolePermissionService
 
     /// <summary>Может ли пользователь добавлять записи ТО и Заправок</summary>
     public static bool CanAddMaintenanceFuel(string? role)
+        => role is "Admin" or "Operator";
+
+    /// <summary>Может ли пользователь редактировать рейсы</summary>
+    public static bool CanEditTrips(string? role)
+        => role is "Admin" or "Operator";
+
+    /// <summary>Может ли пользователь добавлять рейсы</summary>
+    public static bool CanAddTrips(string? role)
         => role is "Admin" or "Operator";
 }

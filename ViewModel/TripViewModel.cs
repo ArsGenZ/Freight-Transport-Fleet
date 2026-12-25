@@ -1,23 +1,29 @@
+using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using FreightTransportFleet.Domain.Entities;
 using FreightTransportFleet.Domain.Repositories;
+using FreightTransportFleet.ViewModel.Details;
+using FreightTransportFleet.ViewModel.Services;
 
 namespace FreightTransportFleet.ViewModel;
 
 /// <summary>
 /// ViewModel для управления рейсами (перевозками).
+/// Не знает о конкретных окнах (Window) — диалоги показываются через IDialogService.
 /// </summary>
 public class TripViewModel : BaseViewModel
 {
     private readonly IUnitOfWork _uow;
+    private readonly IDialogService _dialogService;
     private ObservableCollection<Trip> _items = new();
     private Trip? _selectedItem;
     private string? _searchText;
     private bool _isEditMode;
     private Trip? _editingItem;
+    private string? _errorMessage;
 
     public ObservableCollection<Trip> Items
     {
@@ -28,7 +34,16 @@ public class TripViewModel : BaseViewModel
     public Trip? SelectedItem
     {
         get => _selectedItem;
-        set => Set(ref _selectedItem, value);
+        set
+        {
+            if (Set(ref _selectedItem, value))
+            {
+                ((RelayCommand)EditCommand).RaiseCanExecuteChanged();
+                ((RelayCommand)DeleteCommand).RaiseCanExecuteChanged();
+                ((RelayCommand)DetailsCommand).RaiseCanExecuteChanged();
+                ((RelayCommand)ChangeStatusCommand).RaiseCanExecuteChanged();
+            }
+        }
     }
 
     public string? SearchText
@@ -58,24 +73,36 @@ public class TripViewModel : BaseViewModel
         set => Set(ref _isEditMode, value);
     }
 
+    /// <summary>
+    /// Сообщение об ошибке валидации (отображается в View).
+    /// </summary>
+    public string? ErrorMessage
+    {
+        get => _errorMessage;
+        set => Set(ref _errorMessage, value);
+    }
+
     public ICommand RefreshCommand { get; }
     public ICommand AddCommand { get; }
     public ICommand EditCommand { get; }
     public ICommand DeleteCommand { get; }
     public ICommand SaveCommand { get; }
     public ICommand CancelCommand { get; }
+    public ICommand DetailsCommand { get; }
     public ICommand ChangeStatusCommand { get; }
 
-    public TripViewModel(IUnitOfWork uow)
+    public TripViewModel(IUnitOfWork uow, IDialogService dialogService)
     {
         _uow = uow;
+        _dialogService = dialogService;
 
         RefreshCommand = new RelayCommand(async _ => await LoadDataAsync());
-        AddCommand = new RelayCommand(_ => StartAdd());
-        EditCommand = new RelayCommand(_ => StartEdit(), _ => SelectedItem != null);
+        AddCommand = new RelayCommand(async _ => await AddEditTripAsync(isNew: true));
+        EditCommand = new RelayCommand(async _ => await AddEditTripAsync(isNew: false), _ => SelectedItem != null);
         DeleteCommand = new RelayCommand(async _ => await DeleteAsync(), _ => SelectedItem != null);
         SaveCommand = new RelayCommand(async _ => await SaveAsync());
         CancelCommand = new RelayCommand(_ => CancelEdit());
+        DetailsCommand = new RelayCommand(async _ => await ShowDetailsAsync(), _ => SelectedItem != null);
         ChangeStatusCommand = new RelayCommand(async parameter =>
         {
             if (parameter is string newStatus && SelectedItem != null)
@@ -105,13 +132,25 @@ public class TripViewModel : BaseViewModel
         SelectedItem = null;
     }
 
+    private async Task AddEditTripAsync(bool isNew)
+    {
+        ErrorMessage = null;
+
+        if (isNew)
+            StartAdd();
+        else
+            StartEdit();
+
+        await _dialogService.ShowDialogAsync(this);
+    }
+
     public void StartAdd()
     {
         _editingItem = new Trip
         {
-                    Status = "Planned",
-                    DepartureDate = DateTime.Today
-                            };
+            Status = "Planned",
+            DepartureDate = DateTime.Today
+        };
         SelectedItem = _editingItem;
         IsEditMode = true;
     }
@@ -126,13 +165,22 @@ public class TripViewModel : BaseViewModel
     public async Task DeleteAsync()
     {
         if (SelectedItem == null) return;
-        await _uow.Trips.DeleteAsync(SelectedItem.Id);
-        await _uow.SaveChangesAsync();
-        await LoadDataAsync();
+        try
+        {
+            await _uow.Trips.DeleteAsync(SelectedItem.Id);
+            await _uow.SaveChangesAsync();
+            await LoadDataAsync();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Ошибка удаления: {ex.Message}";
+        }
     }
 
     public async Task SaveAsync()
     {
+        ErrorMessage = null;
+
         if (_editingItem == null) return;
 
         // Конвертируем DateTime в UTC для PostgreSQL (требует Kind = Utc)
@@ -141,25 +189,69 @@ public class TripViewModel : BaseViewModel
         if (_editingItem.ArrivalDate.HasValue && _editingItem.ArrivalDate.Value.Kind != DateTimeKind.Utc)
             _editingItem.ArrivalDate = DateTime.SpecifyKind(_editingItem.ArrivalDate.Value, DateTimeKind.Utc);
 
-        if (_editingItem.Id == 0)
+        // Валидация обязательных полей
+        if (string.IsNullOrWhiteSpace(_editingItem.TripNumber))
         {
-            await _uow.Trips.AddAsync(_editingItem);
-        }
-        else
-        {
-            await _uow.Trips.UpdateAsync(_editingItem);
+            ErrorMessage = "Заполните номер рейса";
+            return;
         }
 
-        await _uow.SaveChangesAsync();
-        IsEditMode = false;
-        _editingItem = null;
-        await LoadDataAsync();
+        if (string.IsNullOrWhiteSpace(_editingItem.OriginCity))
+        {
+            ErrorMessage = "Заполните пункт отправления";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_editingItem.DestinationCity))
+        {
+            ErrorMessage = "Заполните пункт назначения";
+            return;
+        }
+
+        // Проверка доступности водителя и машины
+        if (!IsDriverAndVehicleAvailable(_editingItem))
+        {
+            ErrorMessage = "Водитель или машина уже задействованы в другом активном рейсе";
+            return;
+        }
+
+        try
+        {
+            if (_editingItem.Id == 0)
+            {
+                await _uow.Trips.AddAsync(_editingItem);
+            }
+            else
+            {
+                await _uow.Trips.UpdateAsync(_editingItem);
+            }
+
+            await _uow.SaveChangesAsync();
+            IsEditMode = false;
+            _editingItem = null;
+            await LoadDataAsync();
+
+            OnRequestClose(true);
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Ошибка сохранения: {ex.Message}";
+        }
     }
 
     private void CancelEdit()
     {
+        ErrorMessage = null;
         IsEditMode = false;
         _editingItem = null;
+        OnRequestClose(false);
+    }
+
+    private async Task ShowDetailsAsync()
+    {
+        if (SelectedItem == null) return;
+        var detailsVm = new DetailsViewModel(SelectedItem);
+        await _dialogService.ShowDialogAsync(detailsVm);
     }
 
     /// <summary>

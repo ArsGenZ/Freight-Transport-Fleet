@@ -102,8 +102,8 @@
                  Margin="0,0,0,5"/>
 
         <StackPanel Grid.Row="12" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Content="Отмена" Click="Cancel_Click" Width="80" Margin="0,0,10,0"/>
-            <Button Content="Сохранить" Click="Save_Click" Width="80" IsDefault="True"/>
+            <Button Content="Отмена" Command="{Binding CancelCommand}" Width="80" Margin="0,0,10,0"/>
+            <Button Content="Сохранить" Command="{Binding SaveCommand}" Width="80" IsDefault="True"/>
         </StackPanel>
     </Grid>
 </Window>

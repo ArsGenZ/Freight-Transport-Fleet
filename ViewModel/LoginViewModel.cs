@@ -133,7 +133,7 @@ public class LoginViewModel : BaseViewModel
 
             // Закрываем окно входа и открываем главное
             Log("Raising LoginSucceeded event");
-            LoginSucceeded?.Invoke(this, EventArgs.Empty);
+            LoginSucceeded?.Invoke(this, (user.FullName, user.Role));
             Log("LoginSucceeded event raised");
         }
         catch (Exception ex)
@@ -160,7 +160,7 @@ public class LoginViewModel : BaseViewModel
         return Convert.ToBase64String(hash);
     }
 
-    public event EventHandler? LoginSucceeded;
+    public event EventHandler<(string userName, string userRole)?>? LoginSucceeded;
     public event EventHandler? CancelRequested;
 
     private static void Log(string message)

@@ -35,7 +35,7 @@ public partial class MainWindow : Window
             ApplyRolePermissions();
 
             // Начинаем со страницы, доступной для текущей роли
-            var role = FreightTransportFleet.WPF.App.Services.GetRequiredService<MainViewModel>().CurrentUserRole;
+            var role = ViewModelLocator.Main.CurrentUserRole;
             if (role == "Admin")
                 _navigationService.NavigateTo(new UsersPage());
             else
@@ -51,10 +51,10 @@ public partial class MainWindow : Window
 
     private void ApplyRolePermissions()
     {
-        var role = FreightTransportFleet.WPF.App.Services.GetRequiredService<MainViewModel>().CurrentUserRole;
+        var role = ViewModelLocator.Main.CurrentUserRole;
 
         // Скрыть раздел "Пользователи" для Dispatcher и Operator
-        BtnUsers.Visibility = Services.RolePermissionService.CanViewUsers(role)
+        BtnUsers.Visibility = RolePermissionService.CanViewUsers(role)
             ? System.Windows.Visibility.Visible
             : System.Windows.Visibility.Collapsed;
     }

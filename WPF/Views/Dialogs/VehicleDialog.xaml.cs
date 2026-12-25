@@ -6,6 +6,7 @@ namespace FreightTransportFleet.WPF.Views.Dialogs;
 
 /// <summary>
 /// Диалог добавления/редактирования транспортного средства.
+/// Все логика валидации и сохранения находится в VehicleViewModel.
 /// </summary>
 public partial class VehicleDialog : Window
 {
@@ -18,27 +19,8 @@ public partial class VehicleDialog : Window
         DataContext = _vm;
     }
 
-    private void Save_Click(object sender, RoutedEventArgs e)
-    {
-        if (string.IsNullOrWhiteSpace(_vm.SelectedItem?.PlateNumber))
-        {
-            MessageBox.Show("Заполните госномер", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-
-        if (string.IsNullOrWhiteSpace(_vm.SelectedItem?.Brand))
-        {
-            MessageBox.Show("Заполните марку", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-
-        DialogResult = true;
-        Close();
-    }
-
     private void Cancel_Click(object sender, RoutedEventArgs e)
     {
-        DialogResult = false;
-        Close();
+        _vm.CancelCommand.Execute(null);
     }
 }

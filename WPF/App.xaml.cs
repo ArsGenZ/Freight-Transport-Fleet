@@ -6,6 +6,8 @@ using FreightTransportFleet.Domain.Repositories;
 using FreightTransportFleet.Infrastructure.Data;
 using FreightTransportFleet.Infrastructure.Repositories;
 using FreightTransportFleet.ViewModel;
+using FreightTransportFleet.ViewModel.Services;
+using FreightTransportFleet.WPF.Services;
 using FreightTransportFleet.WPF.Views;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -84,6 +86,7 @@ public partial class App : Application
                 sp.GetRequiredService<IUnitOfWork>(),
                 sp
             ));
+            services.AddScoped<IDialogService, DialogService>();
 
             Services = services.BuildServiceProvider();
             Log("DI-контейнер собран");
@@ -135,13 +138,23 @@ public partial class App : Application
     /// Вызывается из LoginWindow после успешной авторизации.
     /// Показывает главное окно и скрывает окно входа.
     /// </summary>
-    public static void OnLoginSucceeded()
+    public static void OnLoginSucceeded(string userName, string userRole)
     {
         try
         {
             Log("=== OnLoginSucceeded ===");
+
+            // Сначала устанавливаем роль и имя пользователя на MainViewModel,
+            // чтобы MainWindow при создании видел корректную роль
+            var mainViewModel = Services.GetRequiredService<MainViewModel>();
+            mainViewModel.CurrentUserName = userName;
+            mainViewModel.CurrentUserRole = userRole;
+            Log($"Пользователь установлен: {userName}, роль: {userRole}");
+
+            // Теперь создаём главное окно — роль уже установлена
             var mainWindow = new MainWindow();
             Current.MainWindow = mainWindow;
+
             mainWindow.WindowState = WindowState.Normal;
             mainWindow.Topmost = true;
             mainWindow.Show();

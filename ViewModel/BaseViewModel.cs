@@ -11,6 +11,13 @@ public class BaseViewModel : INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    /// <summary>
+    /// Событие запроса закрытия диалога. Подписывается на него DialogService,
+    /// который устанавливает DialogResult и закрывает окно.
+    /// ViewModel не знает о конкретном типе окна (Window).
+    /// </summary>
+    public event EventHandler<bool?>? RequestClose;
+
     protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
@@ -22,5 +29,13 @@ public class BaseViewModel : INotifyPropertyChanged
         field = value;
         OnPropertyChanged(propertyName);
         return true;
+    }
+
+    /// <summary>
+    /// Сообщает DialogService о необходимости закрыть диалог с указанным результатом.
+    /// </summary>
+    protected void OnRequestClose(bool? dialogResult)
+    {
+        RequestClose?.Invoke(this, dialogResult);
     }
 }

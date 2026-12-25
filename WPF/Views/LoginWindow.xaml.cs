@@ -40,13 +40,18 @@ public partial class LoginWindow : Window
         _vm.CancelCommand.Execute(null);
     }
 
-    private void OnLoginSucceeded(object? sender, EventArgs e)
+    private void OnLoginSucceeded(object? sender, (string userName, string userRole)? e)
     {
-        // Сначала открываем главное окно (App.OnLoginSucceeded устанавливает
-        // Current.MainWindow = mainWindow), затем закрываем окно входа.
-        // При ShutdownMode = OnMainWindowClose закрытие LoginWindow не
-        // завершит приложение, т.к. основным окном уже является MainWindow.
-        App.OnLoginSucceeded();
+        if (e.HasValue)
+        {
+            // Сначала открываем главное окно с ролью и именем пользователя,
+            // затем закрываем окно входа.
+            App.OnLoginSucceeded(e.Value.userName, e.Value.userRole);
+        }
+        else
+        {
+            App.OnLoginSucceeded(string.Empty, string.Empty);
+        }
         Close();
     }
 
